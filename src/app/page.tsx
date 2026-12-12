@@ -1,7 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import TuesdayToggle from "@/components/TuesdayToggle";
-import LeakageCalculator from "@/components/LeakageCalculator";
 import ToolkitForm from "@/components/ToolkitForm";
 
 const STATS = [
@@ -11,30 +9,34 @@ const STATS = [
   { value: "18x", label: "YoY growth in enterprise AI agents", source: "Microsoft Work Trend Index" },
 ];
 
-const PARTS = [
+const DESTINATIONS = [
   {
-    num: "PART I",
-    chapters: "Chapters 1–3",
-    title: "From Execution to Orchestration",
-    desc: "Why hard skills are collapsing to server compute cost, how output inflation creates Workslop, and how to operationalize the 4-Pillar Taste Rubric.",
+    tag: "01 / INSIDE THE BOOK",
+    title: "The 12-Chapter Playbook",
+    desc: "Compare Mark vs. Elena on Tuesday morning, explore all four parts, and read the Chapter 1 excerpt.",
+    href: "/playbook",
+    cta: "Explore the Playbook",
   },
   {
-    num: "PART II",
-    chapters: "Chapters 4–7",
-    title: "The New Human Value Proposition",
-    desc: "Move from Prompt Engineering to Context Engineering, fracture complex projects into agentic assembly lines, and claim the Empathy Broker and Liability premiums.",
+    tag: "02 / INTERACTIVE AUDIT",
+    title: "Cognitive Leakage Calculator",
+    desc: "Quantify how much of your annual salary is trapped in repeatable copy-paste and SOP execution.",
+    href: "/calculator",
+    cta: "Run the Calculator",
   },
   {
-    num: "PART III",
-    chapters: "Chapters 8–10",
-    title: "Building Your Agentic Workflow",
-    desc: "Run the 80/20 AI Audit, engineer a compliant Digital Shadow without Shadow IT risk, and bifurcate KPIs when leading mixed human-agent teams.",
+    tag: "03 / FREE RESOURCE",
+    title: "The 90-Day Companion Toolkit",
+    desc: "Download the 80/20 AI Audit Matrix, 4-Pillar Taste Rubric, Context Engineering prompts, and OKR Matrix.",
+    href: "/toolkit",
+    cta: "Unlock the Toolkit",
   },
   {
-    num: "PART IV",
-    chapters: "Chapters 11–12 + 90-Day Plan",
-    title: "The Future Playbook",
-    desc: "Become a T-Shaped Full-Stack Human, future-proof the next generation with the Curriculum of the Elite, and execute the First 90 Days Action Plan.",
+    tag: "04 / CAREER DIAGNOSTIC",
+    title: "AI Orchestrator Resume Audit",
+    desc: "Paste your resume bullets to flag depreciating Biological API phrasing and get Orchestrator reframes.",
+    href: "/resumeconsultation",
+    cta: "Audit My Resume",
   },
 ];
 
@@ -47,7 +49,7 @@ export default function HomePage() {
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 border border-stone-300 bg-white px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-widest text-[#111113]">
               <span className="h-2 w-2 bg-[#c81e1e]" />
-              <span>A Playbook for the AI Era &middot; First Edition</span>
+              <span>A Playbook for the AI Era &middot; By Brandyn Ewanek</span>
             </div>
 
             <h1 className="mt-6 font-serif text-5xl font-semibold leading-[1.05] tracking-tight text-[#111113] sm:text-6xl">
@@ -134,123 +136,57 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* INTERACTIVE MARK VS ELENA */}
+      {/* DEDICATED PAGES HUB */}
       <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">
-              The Execution Trap
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#111113] sm:text-4xl">
-              Same title. Same Tuesday morning. Two different economies.
-            </h2>
-          </div>
-          <Link
-            href="/playbook#excerpt"
-            className="font-mono text-xs font-semibold uppercase tracking-wider text-[#c81e1e] underline underline-offset-4 hover:text-[#111113]"
-          >
-            Read the full Chapter 1 story &rarr;
-          </Link>
-        </div>
-
-        <TuesdayToggle />
-      </section>
-
-      {/* COGNITIVE LEAKAGE CALCULATOR */}
-      <LeakageCalculator />
-
-      {/* FOUR-PART ARCHITECTURE */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
-              Inside the Playbook
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#111113] sm:text-4xl">
-              Four parts. Twelve chapters. Zero corporate fluff.
-            </h2>
-          </div>
-          <Link
-            href="/playbook"
-            className="font-mono text-xs font-semibold uppercase tracking-wider text-[#111113] underline underline-offset-4 hover:text-[#c81e1e]"
-          >
-            Explore all 12 chapters &rarr;
-          </Link>
+        <div className="mb-12 max-w-2xl">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
+            The Skill Shift Ecosystem
+          </p>
+          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#111113] sm:text-4xl">
+            Don&apos;t just read the thesis. Audit your workflow.
+          </h2>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          {PARTS.map((part) => (
-            <div
-              key={part.num}
-              className="group border border-stone-200 bg-white p-8 transition hover:border-[#111113]"
+          {DESTINATIONS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex flex-col justify-between border border-stone-200 bg-white p-8 transition hover:border-[#111113] hover:shadow-sm"
             >
-              <div className="flex items-center justify-between font-mono text-xs">
-                <span className="font-bold tracking-widest text-[#c81e1e]">{part.num}</span>
-                <span className="text-stone-400">{part.chapters}</span>
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-[#1d4ed8]">
+                  {item.tag}
+                </p>
+                <h3 className="mt-3 font-serif text-2xl font-semibold text-[#111113] group-hover:text-[#c81e1e] transition">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.desc}</p>
               </div>
-              <h3 className="mt-3 font-serif text-2xl font-semibold text-[#111113]">
-                {part.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-stone-600">{part.desc}</p>
-            </div>
+              <span className="mt-6 inline-block font-mono text-xs font-semibold uppercase tracking-wider text-[#111113] group-hover:text-[#c81e1e]">
+                {item.cta} &rarr;
+              </span>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* HIGH-CONTRAST DARK TOOLKIT CAPTURE */}
-      <section className="dot-matrix-dark border-y border-stone-800 bg-[#111113] py-24 text-white">
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#ef4444]">
-            Free Companion Resource &middot; skillshift.work/toolkit
-          </p>
-          <h2 className="mt-3 font-serif text-3xl font-semibold tracking-tight sm:text-5xl">
-            Get the 90-Day Orchestrator&apos;s Toolkit
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-stone-300">
-            Unlock the 80/20 AI Audit Matrix, the 4-Pillar Taste Rubric, the Context Engineering Constraint Test, the Orchestrator OKR Matrix, and the complete Weeks 1–12 Action Plan.
-          </p>
-          <div className="mt-8 text-left">
-            <ToolkitForm source="homepage-toolkit" theme="dark" />
-          </div>
-        </div>
-      </section>
-
-      {/* AUTHOR & AI RESUME AUDIT */}
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <div className="grid gap-8 border border-stone-200 bg-white p-8 shadow-sm sm:p-12 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">
-              About the Author
+      {/* COMPACT DARK TOOLKIT CAPTURE */}
+      <section className="dot-matrix-dark border-t border-stone-800 bg-[#111113] py-20 text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#ef4444]">
+              Free Companion Resource
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#111113]">
-              Brandyn Ewanek, CFA
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">
+              Get the 90-Day Orchestrator&apos;s Toolkit
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-stone-600">
-              Former Head of Risk and Analytics at a fast-moving fintech, B.Sc. in Applied Artificial Intelligence, and founder of DataSimple.education. Over the past seven years, Brandyn has mentored more than 300 professionals transitioning into data science, machine learning, and agentic AI engineering.
+            <p className="mt-3 text-sm leading-relaxed text-stone-300">
+              Every matrix, rubric, and prompt referenced in the book—delivered straight to your inbox.
             </p>
-            <div className="mt-6 flex flex-wrap gap-5 font-mono text-xs font-semibold uppercase tracking-wider">
-              <Link href="/about" className="text-[#111113] underline underline-offset-4 hover:text-[#c81e1e]">
-                Full Bio &amp; Speaking &rarr;
-              </Link>
-            </div>
           </div>
-
-          <div className="border-t border-stone-200 pt-8 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-            <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
-              Free Interactive Tool
-            </p>
-            <h3 className="mt-2 font-serif text-2xl font-semibold text-[#111113]">
-              The Orchestrator&apos;s AI Resume Audit
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">
-              Paste your experience bullets to spot depreciating Biological API phrasing and get immediate Orchestrator reframes.
-            </p>
-            <Link
-              href="/resumeconsultation"
-              className="mt-6 inline-block bg-[#111113] px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c81e1e]"
-            >
-              Audit My Resume &rarr;
-            </Link>
+          <div className="lg:col-span-6">
+            <ToolkitForm source="homepage-toolkit" theme="dark" />
           </div>
         </div>
       </section>

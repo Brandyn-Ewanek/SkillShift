@@ -5,10 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/playbook", label: "Inside the Book" },
-  { href: "/toolkit", label: "Free Toolkit" },
+  { href: "/playbook", label: "Playbook" },
+  { href: "/calculator", label: "Calculator" },
+  { href: "/toolkit", label: "Toolkit" },
   { href: "/resumeconsultation", label: "Resume Audit" },
-  { href: "/about", label: "Author & Speaking" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Navbar() {

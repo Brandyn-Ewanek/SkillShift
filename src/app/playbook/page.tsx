@@ -1,4 +1,5 @@
 import Link from "next/link";
+import TuesdayToggle from "@/components/TuesdayToggle";
 
 const SYLLABUS = [
   {
@@ -48,7 +49,11 @@ export default function PlaybookPage() {
         Built to push you six to twelve months ahead of the corporate curve. Every chapter combines economic reality, enterprise architecture, and immediate micro-experiments.
       </p>
 
-      <div className="mt-14 space-y-12">
+      <div className="mt-10">
+        <TuesdayToggle />
+      </div>
+
+      <div className="mt-16 space-y-12">
         {SYLLABUS.map((section) => (
           <div key={section.part}>
             <h2 className="border-b border-stone-300 pb-3 font-mono text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">

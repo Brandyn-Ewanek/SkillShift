@@ -116,7 +116,7 @@ export default function RootLayout({
                     </Link>
                   </li>
                   <li>
-                    <Link href="/#calculator" className="hover:text-[#111113]">
+                    <Link href="/calculator" className="hover:text-[#111113]">
                       Leakage Calculator
                     </Link>
                   </li>
