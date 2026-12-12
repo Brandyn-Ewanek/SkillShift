@@ -39,13 +39,13 @@ const SYLLABUS = [
 export default function PlaybookPage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-20">
-      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
+      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
         Inside the Book
       </p>
-      <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#111113] sm:text-5xl">
+      <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
         The Complete 12-Chapter Playbook
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-stone-600">
+      <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400">
         Built to push you six to twelve months ahead of the corporate curve. Every chapter combines economic reality, enterprise architecture, and immediate micro-experiments.
       </p>
 
@@ -56,19 +56,19 @@ export default function PlaybookPage() {
       <div className="mt-16 space-y-12">
         {SYLLABUS.map((section) => (
           <div key={section.part}>
-            <h2 className="border-b border-stone-300 pb-3 font-mono text-xs font-bold uppercase tracking-widest text-[#1d4ed8]">
+            <h2 className="border-b border-white/10 pb-3 font-mono text-xs font-bold uppercase tracking-widest text-blue-400">
               {section.part}
             </h2>
-            <div className="mt-4 divide-y divide-stone-200 border border-stone-200 bg-white">
+            <div className="mt-4 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/40">
               {section.chapters.map((ch) => (
                 <div key={ch.num} className="grid gap-3 p-6 sm:grid-cols-12 sm:items-baseline">
-                  <span className="font-mono text-xs font-bold text-[#c81e1e] sm:col-span-1">
+                  <span className="font-mono text-xs font-bold text-red-400 sm:col-span-1">
                     CH {ch.num}
                   </span>
-                  <h3 className="font-serif text-xl font-semibold text-[#111113] sm:col-span-5">
+                  <h3 className="text-lg font-bold text-white sm:col-span-5">
                     {ch.title}
                   </h3>
-                  <p className="text-sm leading-relaxed text-stone-600 sm:col-span-6">
+                  <p className="text-sm leading-relaxed text-zinc-400 sm:col-span-6">
                     {ch.hook}
                   </p>
                 </div>
@@ -78,16 +78,15 @@ export default function PlaybookPage() {
         ))}
       </div>
 
-      {/* CHAPTER 1 EXCERPT */}
-      <section id="excerpt" className="mt-20 border border-stone-200 bg-white p-8 shadow-sm sm:p-14">
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
+      <section id="excerpt" className="mt-20 rounded-2xl border border-white/10 bg-zinc-900/60 p-8 sm:p-12">
+        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
           Free Sample &middot; Chapter 1 Excerpt
         </p>
-        <h2 className="mt-3 font-serif text-3xl font-semibold text-[#111113]">
+        <h2 className="mt-3 text-3xl font-bold text-white">
           The Rise of the Agentic Worker
         </h2>
 
-        <div className="mt-8 space-y-5 font-serif text-lg leading-relaxed text-stone-800">
+        <div className="mt-8 space-y-5 text-base leading-relaxed text-zinc-300">
           <p>
             Let&apos;s be brutally honest for a second. Most of us are still working like it&apos;s 2019.
           </p>
@@ -100,23 +99,23 @@ export default function PlaybookPage() {
           <p>
             Now meet Elena. Same title, competing firm. While Elena slept, her event-driven agent, Atlas, triaged all 45 overnight emails, caught a 4:00 AM conversion drop via webhook, cross-referenced website uptime logs, paused wasted ad spend via a deterministic tool-call, and drafted the escalation. When Elena sits down with her coffee at 7:15 AM, her weekly report is done and two strategic sign-offs are waiting.
           </p>
-          <p className="border-l-2 border-[#c81e1e] pl-5 font-semibold italic text-[#111113]">
+          <p className="border-l-2 border-red-500 pl-5 font-semibold text-white">
             Mark spent three and a half hours executing. Elena spent fifteen minutes orchestrating. Mark is losing his job in the next three years—not to AI, but to Elena.
           </p>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-4 border-t border-stone-200 pt-8">
+        <div className="mt-10 flex flex-wrap gap-4 border-t border-white/10 pt-8">
           <a
             href="https://www.amazon.com/dp/B0H8Q9WCFS"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#c81e1e] px-7 py-4 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#111113]"
+            className="rounded-lg bg-red-600 px-7 py-3.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-red-500"
           >
             Continue Reading on Amazon
           </a>
           <Link
             href="/toolkit"
-            className="border border-stone-300 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-wider text-[#111113] transition hover:border-[#111113]"
+            className="rounded-lg border border-white/15 bg-white/5 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-zinc-100 transition hover:bg-white/10"
           >
             Get the Free 90-Day Toolkit
           </Link>

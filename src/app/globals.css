@@ -1,34 +1,32 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+@layer base {
+  html {
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
+  body {
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
 }
 
-:root {
-  --paper: #faf9f6;
-  --ink: #111113;
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
-body {
-  background-color: var(--paper);
-  color: var(--ink);
-}
-
-.dot-matrix-blue {
-  background-image: radial-gradient(rgba(29, 78, 216, 0.24) 1.5px, transparent 1.5px);
+.dot-matrix {
+  background-image: radial-gradient(rgba(59, 130, 246, 0.35) 1.5px, transparent 1.5px);
   background-size: 16px 16px;
 }
 
-.dot-matrix-dark {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.25px, transparent 1.25px);
-  background-size: 18px 18px;
-}
-
-.book-3d {
+.book-shadow {
   box-shadow:
-    -12px 18px 36px -6px rgba(17, 17, 19, 0.28),
-    -4px 6px 12px -2px rgba(17, 17, 19, 0.16),
-    inset 4px 0 10px rgba(0, 0, 0, 0.14);
+    0 25px 60px -12px rgba(0, 0, 0, 0.85),
+    0 0 40px -10px rgba(220, 38, 38, 0.35);
 }

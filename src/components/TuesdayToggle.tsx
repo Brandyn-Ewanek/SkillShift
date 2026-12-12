@@ -21,28 +21,26 @@ export default function TuesdayToggle() {
   const steps = mode === "elena" ? ELENA_STEPS : MARK_STEPS;
 
   return (
-    <div className="border border-stone-200 bg-white shadow-sm">
-      <div className="flex flex-col justify-between gap-4 border-b border-stone-200 bg-stone-50/70 p-5 sm:flex-row sm:items-center sm:px-8">
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/50">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 bg-zinc-900/80 p-6 sm:flex-row sm:items-center">
         <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-stone-500">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-blue-400">
             Chapter 1 Case Study &middot; Interactive Timeline
           </p>
-          <h3 className="mt-1 text-lg font-bold text-[#111113]">
+          <h3 className="mt-1 text-lg font-bold text-white">
             {mode === "elena"
               ? "Elena (The Orchestrator) — 15 Minutes"
               : "Mark (The Executor) — 3.5 Hours"}
           </h3>
         </div>
 
-        <div className="inline-flex border border-stone-300 bg-white p-1">
+        <div className="inline-flex rounded-lg border border-white/10 bg-zinc-950 p-1">
           <button
             type="button"
             onClick={() => setMode("mark")}
             className={
-              "px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition " +
-              (mode === "mark"
-                ? "bg-[#111113] text-white"
-                : "text-stone-600 hover:text-[#111113]")
+              "rounded-md px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition " +
+              (mode === "mark" ? "bg-zinc-800 text-white" : "text-zinc-400 hover:text-white")
             }
           >
             2019 Executor
@@ -51,10 +49,8 @@ export default function TuesdayToggle() {
             type="button"
             onClick={() => setMode("elena")}
             className={
-              "px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition " +
-              (mode === "elena"
-                ? "bg-[#c81e1e] text-white"
-                : "text-stone-600 hover:text-[#111113]")
+              "rounded-md px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider transition " +
+              (mode === "elena" ? "bg-red-600 text-white" : "text-zinc-400 hover:text-white")
             }
           >
             Agentic Orchestrator
@@ -62,19 +58,19 @@ export default function TuesdayToggle() {
         </div>
       </div>
 
-      <div className="grid divide-y divide-stone-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+      <div className="grid divide-y divide-white/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
         {steps.map((s) => (
           <div key={s.time} className="p-6">
             <span
               className={
                 "inline-block font-mono text-xs font-bold " +
-                (mode === "elena" ? "text-[#1d4ed8]" : "text-stone-400")
+                (mode === "elena" ? "text-blue-400" : "text-zinc-500")
               }
             >
               {s.time}
             </span>
-            <h4 className="mt-2 font-sans text-base font-bold text-[#111113]">{s.task}</h4>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">{s.detail}</p>
+            <h4 className="mt-2 text-base font-bold text-white">{s.task}</h4>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{s.detail}</p>
           </div>
         ))}
       </div>

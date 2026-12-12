@@ -17,17 +17,17 @@ export default function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-200/90 bg-[#faf9f6]/92 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="flex h-7 w-7 items-center justify-center bg-[#c81e1e] font-mono text-xs font-bold text-white transition group-hover:bg-[#111113]">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-red-600 to-red-700 font-mono text-xs font-bold text-white shadow-lg shadow-red-600/25">
             SS
           </span>
-          <div className="leading-none">
-            <span className="block font-sans text-sm font-extrabold tracking-tight text-[#111113]">
+          <div className="leading-tight">
+            <span className="block text-sm font-bold tracking-tight text-white">
               THE SKILL SHIFT
             </span>
-            <span className="block font-mono text-[10px] uppercase tracking-widest text-stone-500">
+            <span className="block font-mono text-[10px] uppercase tracking-widest text-zinc-500">
               Execution &rarr; Orchestration
             </span>
           </div>
@@ -42,9 +42,7 @@ export default function Navbar() {
                 href={item.href}
                 className={
                   "text-sm font-medium transition " +
-                  (active
-                    ? "text-[#c81e1e]"
-                    : "text-stone-600 hover:text-[#111113]")
+                  (active ? "text-white" : "text-zinc-400 hover:text-white")
                 }
               >
                 {item.label}
@@ -55,7 +53,7 @@ export default function Navbar() {
             href="https://www.amazon.com/dp/B0H8Q9WCFS"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#111113] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-[#c81e1e]"
+            className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold tracking-wide text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500"
           >
             Get the Book
           </a>
@@ -65,21 +63,21 @@ export default function Navbar() {
           type="button"
           onClick={() => setOpen(!open)}
           aria-label="Toggle navigation"
-          className="border border-stone-300 px-3 py-1.5 font-mono text-xs uppercase text-[#111113] md:hidden"
+          className="rounded-md border border-white/15 px-3 py-1.5 font-mono text-xs uppercase text-zinc-200 md:hidden"
         >
           {open ? "Close" : "Menu"}
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-stone-200 bg-[#faf9f6] px-6 py-5 md:hidden">
+        <div className="border-t border-white/10 bg-zinc-950 px-6 py-5 md:hidden">
           <div className="flex flex-col gap-4">
             {LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="text-sm font-semibold text-stone-800"
+                className="text-sm font-medium text-zinc-200"
               >
                 {item.label}
               </Link>
@@ -88,7 +86,7 @@ export default function Navbar() {
               href="https://www.amazon.com/dp/B0H8Q9WCFS"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 bg-[#c81e1e] px-5 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider text-white"
+              className="mt-2 rounded-lg bg-red-600 px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-white"
             >
               Get the Book on Amazon
             </a>

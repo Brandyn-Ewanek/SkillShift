@@ -36,18 +36,18 @@ const ASSETS = [
 export default function ToolkitPage() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-20">
-      <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#c81e1e]">
+      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
         skillshift.work/toolkit
       </p>
-      <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#111113] sm:text-5xl">
+      <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
         The Skill Shift Companion Toolkit
       </h1>
-      <p className="mt-4 max-w-2xl text-base leading-relaxed text-stone-600">
+      <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400">
         Every worksheet, rubric, prompt, and checklist referenced in <em>The Skill Shift: From Execution to Orchestration</em>—bundled so you can execute your first 90 days immediately.
       </p>
 
-      <div className="mt-10 border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
-        <p className="mb-4 font-mono text-xs font-bold uppercase tracking-wider text-stone-500">
+      <div className="mt-10 rounded-2xl border border-white/10 bg-zinc-900/60 p-6 sm:p-8">
+        <p className="mb-4 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
           Enter your email for instant access
         </p>
         <ToolkitForm source="toolkit-page" />
@@ -55,12 +55,10 @@ export default function ToolkitPage() {
 
       <div className="mt-14 grid gap-5 sm:grid-cols-2">
         {ASSETS.map((asset) => (
-          <div key={asset.num} className="border border-stone-200 bg-white p-6">
-            <span className="font-mono text-xs font-bold text-[#1d4ed8]">ASSET {asset.num}</span>
-            <h2 className="mt-2 font-serif text-xl font-semibold text-[#111113]">
-              {asset.title}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">{asset.desc}</p>
+          <div key={asset.num} className="rounded-2xl border border-white/10 bg-zinc-900/40 p-6">
+            <span className="font-mono text-xs font-bold text-blue-400">ASSET {asset.num}</span>
+            <h2 className="mt-2 text-lg font-bold text-white">{asset.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{asset.desc}</p>
           </div>
         ))}
       </div>
