@@ -5,11 +5,13 @@ import { useState, FormEvent } from "react";
 interface ToolkitFormProps {
   source: string;
   buttonLabel?: string;
+  becauseNote?: string;
 }
 
 export default function ToolkitForm({
   source,
-  buttonLabel = "Unlock the Free Toolkit",
+  buttonLabel = "Yes, Send Me the 90-Day Toolkit",
+  becauseNote = "Instant access — because you should be able to audit your workflow in under 15 minutes without reading a 200-page manual first.",
 }: ToolkitFormProps) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -33,7 +35,7 @@ export default function ToolkitForm({
         return;
       }
       setStatus("success");
-      setMessage("Access unlocked. Your Skill Shift Toolkit resources are ready.");
+      setMessage("You are in. Your Skill Shift Toolkit and 5-Day Control Room sequence are unlocked.");
       setEmail("");
     } catch {
       setStatus("error");
@@ -57,9 +59,12 @@ export default function ToolkitForm({
           disabled={status === "loading"}
           className="rounded-lg bg-red-600 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500 disabled:opacity-50"
         >
-          {status === "loading" ? "Unlocking..." : buttonLabel}
+          {status === "loading" ? "Sending..." : buttonLabel}
         </button>
       </form>
+      {becauseNote && status !== "success" && (
+        <p className="mt-2.5 text-xs text-zinc-400">{becauseNote}</p>
+      )}
       {status === "error" && (
         <p className="mt-3 font-mono text-xs text-red-400">{message}</p>
       )}
@@ -67,7 +72,7 @@ export default function ToolkitForm({
         <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-sm text-emerald-200">
           <p className="font-semibold">{message}</p>
           <p className="mt-1 text-xs text-emerald-300/80">
-            Includes: 80/20 AI Audit Matrix, 4-Pillar Taste Rubric, Context Engineering Constraint Test, Fracture Exercise, Orchestrator OKR Matrix, and the 90-Day Action Plan.
+            Includes all 6 assets ($297 value): 80/20 AI Audit Matrix, 4-Pillar Taste Rubric, Context Engineering Constraint Test, Fracture Exercise, Orchestrator OKR Matrix, and the 90-Day Action Plan.
           </p>
         </div>
       )}
