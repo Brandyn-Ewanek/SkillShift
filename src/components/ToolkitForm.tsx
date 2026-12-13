@@ -43,6 +43,9 @@ export default function ToolkitForm({
       if (typeof window !== "undefined") {
         window.localStorage.setItem("skillshift_vault_unlocked", "true");
         window.localStorage.setItem("skillshift_subscriber_email", email.trim().toLowerCase());
+        const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ event: "lead_capture", lead_source: source });
       }
 
       setStatus("success");

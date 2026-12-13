@@ -47,6 +47,16 @@ export default function ResumeAuditTool() {
         return;
       }
       setResult(data);
+      if (typeof window !== "undefined") {
+        const w = window as unknown as { dataLayer?: Record<string, unknown>[] };
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({
+          event: "resume_audit_run",
+          audit_score: data.score,
+          audit_tier: data.tier,
+          audit_engine: data.engine || "unknown",
+        });
+      }
     } catch {
       setError("Network error while running the audit. Please try again.");
     } finally {

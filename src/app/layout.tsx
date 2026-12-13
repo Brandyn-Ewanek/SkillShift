@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { GoogleTagManager } from "@next/third-parties/google";
 import Navbar from "@/components/Navbar";
 import BrandMark from "@/components/BrandMark";
 import "./globals.css";
@@ -61,6 +62,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={jakarta.variable + " " + jetbrains.variable + " scroll-smooth"}>
       <body className="min-h-screen bg-zinc-950 font-sans text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
+        <GoogleTagManager gtmId="GTM-K6VR7PTX" />
         <Navbar />
         {children}
         <footer className="border-t border-white/10 bg-zinc-950 py-14">
