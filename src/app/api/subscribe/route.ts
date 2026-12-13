@@ -136,13 +136,14 @@ export async function POST(req: Request) {
       })
     );
 
+    const senderDomain = Resource.SkillShiftEmail.sender;
+    const fromAddress = senderDomain.includes("@")
+      ? senderDomain
+      : "Brandyn Ewanek <hello@" + senderDomain + ">";
+
     // 2. Send welcome email via Amazon SES (fail-soft if SES is still in Sandbox mode)
     let emailSent = false;
     try {
-      const senderDomain = Resource.SkillShiftEmail.sender;
-      const fromAddress = senderDomain.includes("@")
-        ? senderDomain
-        : "Brandyn Ewanek <hello@" + senderDomain + ">";
       const content = buildEmailContent(source);
 
       await ses.send(
@@ -163,6 +164,42 @@ export async function POST(req: Request) {
       emailSent = true;
     } catch (sesErr) {
       console.warn("[SKILL_SHIFT_SES_WARNING]", sesErr instanceof Error ? sesErr.message : String(sesErr));
+    }
+
+    // 3. Send instant owner alert for high-intent leads (waitlist, bulk orders, workshops)
+    const isHighIntent = source === "resume-waitlist" || source.includes("bulk") || source.includes("speaking");
+    if (isHighIntent) {
+      const ownerEmail = process.env.OWNER_ALERT_EMAIL || "brandyn.ewanek@gmail.com";
+      try {
+        await ses.send(
+          new SendEmailCommand({
+            FromEmailAddress: fromAddress,
+            Destination: { ToAddresses: [ownerEmail] },
+            ReplyToAddresses: [email],
+            Content: {
+              Simple: {
+                Subject: { Data: "[Skill Shift Lead] " + source + " — " + email, Charset: "UTF-8" },
+                Body: {
+                  Text: {
+                    Data: [
+                      "New high-intent lead on skillshift.work:",
+                      "",
+                      "Email: " + email,
+                      "Source: " + source,
+                      "Timestamp: " + now,
+                      "",
+                      "Hit Reply in your inbox to respond directly to this lead.",
+                    ].join("\n"),
+                    Charset: "UTF-8",
+                  },
+                },
+              },
+            },
+          })
+        );
+      } catch (alertErr) {
+        console.warn("[SKILL_SHIFT_OWNER_ALERT_WARNING]", alertErr instanceof Error ? alertErr.message : String(alertErr));
+      }
     }
 
     return NextResponse.json({ ok: true, emailSent });

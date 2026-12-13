@@ -18,9 +18,39 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "The Skill Shift: From Execution to Orchestration | Brandyn Ewanek",
+  metadataBase: new URL("https://skillshift.work"),
+  title: {
+    default: "The Skill Shift: From Execution to Orchestration | Brandyn Ewanek",
+    template: "%s | The Skill Shift",
+  },
   description:
-    "A Playbook for the AI Era. Stop acting like a Biological API and step into the control room.",
+    "Stop competing with AI on execution. The 12-chapter playbook and 90-day interactive toolkit for commanding autonomous agentic workflows.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "https://skillshift.work",
+    siteName: "The Skill Shift",
+    title: "The Skill Shift: From Execution to Orchestration",
+    description:
+      "Not another ChatGPT prompt guide. The 12-chapter playbook and 90-day interactive toolkit for AI orchestration, governance, and career protection.",
+    images: [
+      {
+        url: "/cover.png",
+        width: 800,
+        height: 1200,
+        alt: "The Skill Shift: From Execution to Orchestration by Brandyn Ewanek",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Skill Shift: From Execution to Orchestration",
+    description:
+      "Stop competing with AI on execution. Command the agents that replace it.",
+    images: ["/cover.png"],
+  },
 };
 
 export default function RootLayout({

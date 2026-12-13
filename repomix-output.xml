@@ -189,6 +189,324 @@ export default function BrandMark({ className = "h-8 w-8" }: { className?: strin
 }
 </file>
 
+<file path="AGENTS.md">
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+</file>
+
+<file path="eslint.config.mjs">
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+</file>
+
+<file path="postcss.config.mjs">
+const config = {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+
+export default config;
+</file>
+
+<file path="tailwind.config.ts">
+import type { Config } from "tailwindcss";
+
+const config: Config = {
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ["var(--font-jakarta)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-jetbrains)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+    },
+  },
+  plugins: [],
+};
+
+export default config;
+</file>
+
+<file path="src/app/api/resume-audit/route.ts">
+import { NextResponse } from "next/server";
+import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
+
+interface RewriteItem {
+  before: string;
+  after: string;
+  pillar: string;
+}
+
+interface AuditPayload {
+  score: number;
+  tier: string;
+  summary: string;
+  traps: string[];
+  strengths: string[];
+  rewrites: RewriteItem[];
+  engine: "bedrock" | "heuristic";
+}
+
+const BEDROCK_MODEL_ID = process.env.BEDROCK_MODEL_ID || "us.amazon.nova-lite-v1:0";
+const BEDROCK_REGION = process.env.BEDROCK_REGION || "us-east-1";
+const bedrock = new BedrockRuntimeClient({ region: BEDROCK_REGION });
+
+const SYSTEM_PROMPT = [
+  "You are the AI Resume Auditor for The Skill Shift: From Execution to Orchestration by Brandyn Ewanek.",
+  "Your job is to ruthlessly evaluate pasted resume experience bullets and rewrite them from depreciating Biological API labor into high-value AI Orchestrator positioning.",
+  "Evaluate against 4 pillars from the book:",
+  "1. Systems Architecture (Chapter 5): fracturing repeatable workflows into automated pipelines and handoffs.",
+  "2. The Empathy Broker (Chapter 6): cross-functional stakeholder alignment, executive trust, and human negotiation.",
+  "3. The Liability Premium (Chapter 7): governance, SOC2/compliance boundaries, human-in-the-loop circuit breakers, and risk ownership.",
+  "4. The Taste Rubric (Chapter 3): editing, curation, signal-to-noise, and strategic direction over raw volume.",
+  "Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary):",
+  "{",
+  '  "score": <integer 15 to 95>,',
+  '  "tier": "<High Biological API Risk | Transitional Executor | Control Room Ready>",',
+  '  "summary": "<2 sharp sentences diagnosing their positioning>",',
+  '  "traps": ["<specific execution trap quoted or inferred from THEIR resume>", ... (2 to 4 items)],',
+  '  "strengths": ["<specific orchestrator signal found in THEIR resume, or the biggest missing opportunity>", ... (2 to 3 items)],',
+  '  "rewrites": [',
+  '    { "pillar": "<Pillar Name (Chapter X)>", "before": "<actual bullet or phrase from their resume>", "after": "<concrete, truthful Orchestrator rewrite without inventing fake dollar figures>" }',
+  "  ] (3 to 4 rewrites directly transforming their actual bullets)",
+  "}"
+].join("\n");
+
+const EXECUTION_PATTERNS = [
+  { keyword: "manually", label: "Explicit manual execution ('manually') signals low-leverage API labor." },
+  { keyword: "csv", label: "CSV / spreadsheet handling reads as automatable data routing." },
+  { keyword: "pivot table", label: "Pivot tables and formatting are commoditized execution skills." },
+  { keyword: "excel", label: "Highlighting Excel execution without system ownership risks depreciation." },
+  { keyword: "formatted", label: "Formatting and cleanup tasks are zero-margin agent work." },
+  { keyword: "assisted", label: "Passive phrasing ('assisted') hides ownership and accountability." },
+  { keyword: "maintained", label: "Routine maintenance phrasing undersells architectural leadership." },
+  { keyword: "pandas", label: "Listing syntax/library debugging ('pandas') signals coder over architect." },
+  { keyword: "slide deck", label: "Building status decks manually is classic Biological API friction." },
+  { keyword: "powerpoint", label: "Deck production should be reframed around executive alignment, not slides." },
+  { keyword: "sop", label: "Executing SOPs is the exact boundary of what agents automate first." },
+];
+
+const ORCHESTRATOR_PATTERNS = [
+  { keyword: "architect", label: "Systems architecture ownership detected." },
+  { keyword: "orchestrat", label: "Multi-step or agentic orchestration framing detected." },
+  { keyword: "govern", label: "Governance and compliance boundary ownership detected." },
+  { keyword: "stakeholder", label: "Empathy Broker / cross-functional stakeholder alignment detected." },
+  { keyword: "pipeline", label: "Automated pipeline design detected." },
+  { keyword: "risk", label: "High-stakes risk and liability framing detected." },
+  { keyword: "strategy", label: "Strategic outcome focus detected." },
+  { keyword: "agent", label: "Direct AI / agentic system exposure detected." },
+  { keyword: "roi", label: "Capital allocation and ROI framing detected." },
+];
+
+function runHeuristicFallback(resumeText: string): AuditPayload {
+  const lower = resumeText.toLowerCase();
+  const foundTraps = EXECUTION_PATTERNS.filter((p) => lower.includes(p.keyword)).map((p) => p.label);
+  const foundStrengths = ORCHESTRATOR_PATTERNS.filter((p) => lower.includes(p.keyword)).map((p) => p.label);
+
+  let score = 52 + foundStrengths.length * 8 - foundTraps.length * 7;
+  score = Math.max(18, Math.min(94, score));
+
+  let tier = "Transitional Executor";
+  let summary = "Your resume blends real domain knowledge with depreciating execution language. Reframing your bullets around architecture, governance, and business liability will immediately elevate your positioning.";
+
+  if (score < 45) {
+    tier = "High Biological API Risk";
+    summary = "Your current narrative advertises repeatable execution — the exact layer AI agents are commoditizing to zero. Strip out manual tool labor and anchor every bullet to systems, outcomes, and accountability.";
+  } else if (score >= 75) {
+    tier = "Control Room Ready";
+    summary = "Strong Orchestrator positioning. Sharpen your quantified risk mitigation, agentic governance, and executive alignment metrics to command the top-tier premium.";
+  }
+
+  return {
+    score,
+    tier,
+    summary,
+    traps: foundTraps.length > 0 ? foundTraps : ["No blatant manual-labor buzzwords caught, but verify every bullet leads with an outcome rather than a tool."],
+    strengths: foundStrengths.length > 0 ? foundStrengths : ["No explicit orchestration, governance, or liability keywords found yet — this is your highest-ROI rewrite opportunity."],
+    rewrites: [
+      {
+        pillar: "Systems Architecture (Chapter 5)",
+        before: "Manually pulled weekly reports, cleaned CSVs, and built status decks for leadership.",
+        after: "Architected an automated reporting pipeline that eliminated recurring manual data routing and redirected team bandwidth to strategic decisions.",
+      },
+      {
+        pillar: "The Liability Premium (Chapter 7)",
+        before: "Wrote Python scripts and maintained internal data workflows.",
+        after: "Governed production AI and analytics workflows with auditable human-in-the-loop circuit breakers, reducing decision latency while maintaining strict compliance.",
+      },
+      {
+        pillar: "The Empathy Broker (Chapter 6)",
+        before: "Assisted managers with ad-hoc queries and presented monthly KPIs.",
+        after: "Partnered directly with executive stakeholders to translate complex model outputs into board-level trade-offs, securing buy-in for cross-functional initiatives.",
+      },
+    ],
+    engine: "heuristic",
+  };
+}
+
+function extractJsonObject(raw: string): Record<string, unknown> | null {
+  const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start === -1 || end === -1 || end <= start) return null;
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+async function runBedrockAudit(resumeText: string): Promise<AuditPayload | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+
+  try {
+    const response = await bedrock.send(
+      new ConverseCommand({
+        modelId: BEDROCK_MODEL_ID,
+        system: [{ text: SYSTEM_PROMPT }],
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                text: "Audit and rewrite the following resume experience bullets:\n\n" + resumeText.slice(0, 4500),
+              },
+            ],
+          },
+        ],
+        inferenceConfig: {
+          maxTokens: 1400,
+          temperature: 0.3,
+        },
+      }),
+      { abortSignal: controller.signal }
+    );
+
+    const blocks = response.output?.message?.content ?? [];
+    const rawText = blocks.map((b) => ("text" in b && typeof b.text === "string" ? b.text : "")).join("\n");
+    const parsed = extractJsonObject(rawText);
+    if (!parsed) return null;
+
+    const rawScore = Number(parsed.score);
+    const score = Number.isFinite(rawScore) ? Math.max(15, Math.min(95, Math.round(rawScore))) : 55;
+    const tier = typeof parsed.tier === "string" && parsed.tier.trim() ? parsed.tier.trim() : score < 45 ? "High Biological API Risk" : score >= 75 ? "Control Room Ready" : "Transitional Executor";
+    const summary = typeof parsed.summary === "string" && parsed.summary.trim() ? parsed.summary.trim() : "Reframe your manual execution bullets around architecture, governance, and stakeholder outcomes.";
+    const traps = Array.isArray(parsed.traps) ? parsed.traps.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 5) : [];
+    const strengths = Array.isArray(parsed.strengths) ? parsed.strengths.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 4) : [];
+    const rewrites = Array.isArray(parsed.rewrites)
+      ? parsed.rewrites
+          .filter((r): r is RewriteItem => {
+            if (!r || typeof r !== "object") return false;
+            const item = r as Record<string, unknown>;
+            return typeof item.before === "string" && typeof item.after === "string" && typeof item.pillar === "string";
+          })
+          .slice(0, 4)
+      : [];
+
+    if (rewrites.length === 0) return null;
+
+    return {
+      score,
+      tier,
+      summary,
+      traps: traps.length > 0 ? traps : ["Check each bullet to ensure it highlights system ownership rather than manual execution."],
+      strengths: strengths.length > 0 ? strengths : ["Strong foundation to elevate into explicit governance and orchestration language."],
+      rewrites,
+      engine: "bedrock",
+    };
+  } catch (err) {
+    console.warn("[SKILL_SHIFT_BEDROCK_FALLBACK]", err instanceof Error ? err.message : String(err));
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const resumeText = typeof body?.resumeText === "string" ? body.resumeText.trim() : "";
+
+    if (resumeText.length < 40) {
+      return NextResponse.json(
+        { error: "Please paste at least a few resume bullets (40+ characters) for an accurate audit." },
+        { status: 400 }
+      );
+    }
+
+    const aiResult = await runBedrockAudit(resumeText);
+    if (aiResult) {
+      return NextResponse.json(aiResult);
+    }
+
+    return NextResponse.json(runHeuristicFallback(resumeText));
+  } catch {
+    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
+  }
+}
+</file>
+
+<file path="src/app/calculator/page.tsx">
+import LeakageCalculator from "@/components/LeakageCalculator";
+
+export default function CalculatorPage() {
+  return (
+    <main className="py-12">
+      <section className="mx-auto max-w-6xl px-6 pt-8 pb-4">
+        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
+          skillshift.work/calculator
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+          Cognitive Leakage Calculator
+        </h1>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400">
+          Based on Chapter 8&apos;s <em>Ctrl+C Audit</em>. Measure the real dollar cost of acting as a Biological API and see how much bandwidth you can reallocate to high-stakes strategy.
+        </p>
+      </section>
+      <LeakageCalculator />
+    </main>
+  );
+}
+</file>
+
 <file path="src/components/ToolkitVault.tsx">
 "use client";
 
@@ -698,9 +1016,22 @@ export default function ToolkitVault() {
               </div>
             </div>
 
-            <p className="mt-8 border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-500">
-              Rule: Never ship a 10-page AI draft when a razor-sharp 1-page brief wins the decision.
-            </p>
+            <div className="mt-8 space-y-3 border-t border-white/10 pt-4">
+              <p className="font-mono text-[11px] text-zinc-500">
+                Rule: Never ship a 10-page AI draft when a razor-sharp 1-page brief wins the decision.
+              </p>
+              <p className="no-print text-xs text-zinc-400">
+                Want your Brand DNA and Taste Rubric enforced automatically?{" "}
+                <a
+                  href="https://resonatecampaigns.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-blue-400 underline underline-offset-4 hover:text-blue-300"
+                >
+                  Try Resonate Campaigns &rarr;
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -971,6 +1302,28 @@ export default function ToolkitVault() {
               </div>
             ))}
           </div>
+
+          <div className="no-print mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-500/30 bg-zinc-950 p-6">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-400">
+                Month 3 Accelerator &middot; The Sovereign Megaphone
+              </p>
+              <h3 className="mt-1 text-lg font-bold text-white">
+                Skip building Month 3 from scratch
+              </h3>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-zinc-400">
+                Run your Thought Leadership Engine on Resonate Campaigns — a closed-world AI authority engine that locks in your Brand Vault, stories, and Taste Rubric with zero generic Workslop.
+              </p>
+            </div>
+            <a
+              href="https://resonatecampaigns.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-blue-600 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-blue-500"
+            >
+              Explore Resonate Campaigns &rarr;
+            </a>
+          </div>
         </div>
       )}
 
@@ -1042,497 +1395,6 @@ export default function ToolkitVault() {
         </div>
       )}
     </div>
-  );
-}
-</file>
-
-<file path="AGENTS.md">
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
-</file>
-
-<file path="eslint.config.mjs">
-import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
-
-const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-  ]),
-]);
-
-export default eslintConfig;
-</file>
-
-<file path="postcss.config.mjs">
-const config = {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
-  },
-};
-
-export default config;
-</file>
-
-<file path="tailwind.config.ts">
-import type { Config } from "tailwindcss";
-
-const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  theme: {
-    extend: {
-      fontFamily: {
-        sans: ["var(--font-jakarta)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "ui-monospace", "SFMono-Regular", "monospace"],
-      },
-    },
-  },
-  plugins: [],
-};
-
-export default config;
-</file>
-
-<file path="src/app/api/resume-audit/route.ts">
-import { NextResponse } from "next/server";
-import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
-
-interface RewriteItem {
-  before: string;
-  after: string;
-  pillar: string;
-}
-
-interface AuditPayload {
-  score: number;
-  tier: string;
-  summary: string;
-  traps: string[];
-  strengths: string[];
-  rewrites: RewriteItem[];
-  engine: "bedrock" | "heuristic";
-}
-
-const BEDROCK_MODEL_ID = process.env.BEDROCK_MODEL_ID || "us.amazon.nova-lite-v1:0";
-const BEDROCK_REGION = process.env.BEDROCK_REGION || "us-east-1";
-const bedrock = new BedrockRuntimeClient({ region: BEDROCK_REGION });
-
-const SYSTEM_PROMPT = [
-  "You are the AI Resume Auditor for The Skill Shift: From Execution to Orchestration by Brandyn Ewanek.",
-  "Your job is to ruthlessly evaluate pasted resume experience bullets and rewrite them from depreciating Biological API labor into high-value AI Orchestrator positioning.",
-  "Evaluate against 4 pillars from the book:",
-  "1. Systems Architecture (Chapter 5): fracturing repeatable workflows into automated pipelines and handoffs.",
-  "2. The Empathy Broker (Chapter 6): cross-functional stakeholder alignment, executive trust, and human negotiation.",
-  "3. The Liability Premium (Chapter 7): governance, SOC2/compliance boundaries, human-in-the-loop circuit breakers, and risk ownership.",
-  "4. The Taste Rubric (Chapter 3): editing, curation, signal-to-noise, and strategic direction over raw volume.",
-  "Return ONLY valid JSON matching this exact schema (no markdown fences, no commentary):",
-  "{",
-  '  "score": <integer 15 to 95>,',
-  '  "tier": "<High Biological API Risk | Transitional Executor | Control Room Ready>",',
-  '  "summary": "<2 sharp sentences diagnosing their positioning>",',
-  '  "traps": ["<specific execution trap quoted or inferred from THEIR resume>", ... (2 to 4 items)],',
-  '  "strengths": ["<specific orchestrator signal found in THEIR resume, or the biggest missing opportunity>", ... (2 to 3 items)],',
-  '  "rewrites": [',
-  '    { "pillar": "<Pillar Name (Chapter X)>", "before": "<actual bullet or phrase from their resume>", "after": "<concrete, truthful Orchestrator rewrite without inventing fake dollar figures>" }',
-  "  ] (3 to 4 rewrites directly transforming their actual bullets)",
-  "}"
-].join("\n");
-
-const EXECUTION_PATTERNS = [
-  { keyword: "manually", label: "Explicit manual execution ('manually') signals low-leverage API labor." },
-  { keyword: "csv", label: "CSV / spreadsheet handling reads as automatable data routing." },
-  { keyword: "pivot table", label: "Pivot tables and formatting are commoditized execution skills." },
-  { keyword: "excel", label: "Highlighting Excel execution without system ownership risks depreciation." },
-  { keyword: "formatted", label: "Formatting and cleanup tasks are zero-margin agent work." },
-  { keyword: "assisted", label: "Passive phrasing ('assisted') hides ownership and accountability." },
-  { keyword: "maintained", label: "Routine maintenance phrasing undersells architectural leadership." },
-  { keyword: "pandas", label: "Listing syntax/library debugging ('pandas') signals coder over architect." },
-  { keyword: "slide deck", label: "Building status decks manually is classic Biological API friction." },
-  { keyword: "powerpoint", label: "Deck production should be reframed around executive alignment, not slides." },
-  { keyword: "sop", label: "Executing SOPs is the exact boundary of what agents automate first." },
-];
-
-const ORCHESTRATOR_PATTERNS = [
-  { keyword: "architect", label: "Systems architecture ownership detected." },
-  { keyword: "orchestrat", label: "Multi-step or agentic orchestration framing detected." },
-  { keyword: "govern", label: "Governance and compliance boundary ownership detected." },
-  { keyword: "stakeholder", label: "Empathy Broker / cross-functional stakeholder alignment detected." },
-  { keyword: "pipeline", label: "Automated pipeline design detected." },
-  { keyword: "risk", label: "High-stakes risk and liability framing detected." },
-  { keyword: "strategy", label: "Strategic outcome focus detected." },
-  { keyword: "agent", label: "Direct AI / agentic system exposure detected." },
-  { keyword: "roi", label: "Capital allocation and ROI framing detected." },
-];
-
-function runHeuristicFallback(resumeText: string): AuditPayload {
-  const lower = resumeText.toLowerCase();
-  const foundTraps = EXECUTION_PATTERNS.filter((p) => lower.includes(p.keyword)).map((p) => p.label);
-  const foundStrengths = ORCHESTRATOR_PATTERNS.filter((p) => lower.includes(p.keyword)).map((p) => p.label);
-
-  let score = 52 + foundStrengths.length * 8 - foundTraps.length * 7;
-  score = Math.max(18, Math.min(94, score));
-
-  let tier = "Transitional Executor";
-  let summary = "Your resume blends real domain knowledge with depreciating execution language. Reframing your bullets around architecture, governance, and business liability will immediately elevate your positioning.";
-
-  if (score < 45) {
-    tier = "High Biological API Risk";
-    summary = "Your current narrative advertises repeatable execution — the exact layer AI agents are commoditizing to zero. Strip out manual tool labor and anchor every bullet to systems, outcomes, and accountability.";
-  } else if (score >= 75) {
-    tier = "Control Room Ready";
-    summary = "Strong Orchestrator positioning. Sharpen your quantified risk mitigation, agentic governance, and executive alignment metrics to command the top-tier premium.";
-  }
-
-  return {
-    score,
-    tier,
-    summary,
-    traps: foundTraps.length > 0 ? foundTraps : ["No blatant manual-labor buzzwords caught, but verify every bullet leads with an outcome rather than a tool."],
-    strengths: foundStrengths.length > 0 ? foundStrengths : ["No explicit orchestration, governance, or liability keywords found yet — this is your highest-ROI rewrite opportunity."],
-    rewrites: [
-      {
-        pillar: "Systems Architecture (Chapter 5)",
-        before: "Manually pulled weekly reports, cleaned CSVs, and built status decks for leadership.",
-        after: "Architected an automated reporting pipeline that eliminated recurring manual data routing and redirected team bandwidth to strategic decisions.",
-      },
-      {
-        pillar: "The Liability Premium (Chapter 7)",
-        before: "Wrote Python scripts and maintained internal data workflows.",
-        after: "Governed production AI and analytics workflows with auditable human-in-the-loop circuit breakers, reducing decision latency while maintaining strict compliance.",
-      },
-      {
-        pillar: "The Empathy Broker (Chapter 6)",
-        before: "Assisted managers with ad-hoc queries and presented monthly KPIs.",
-        after: "Partnered directly with executive stakeholders to translate complex model outputs into board-level trade-offs, securing buy-in for cross-functional initiatives.",
-      },
-    ],
-    engine: "heuristic",
-  };
-}
-
-function extractJsonObject(raw: string): Record<string, unknown> | null {
-  const cleaned = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
-  const start = cleaned.indexOf("{");
-  const end = cleaned.lastIndexOf("}");
-  if (start === -1 || end === -1 || end <= start) return null;
-  try {
-    return JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-async function runBedrockAudit(resumeText: string): Promise<AuditPayload | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-
-  try {
-    const response = await bedrock.send(
-      new ConverseCommand({
-        modelId: BEDROCK_MODEL_ID,
-        system: [{ text: SYSTEM_PROMPT }],
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                text: "Audit and rewrite the following resume experience bullets:\n\n" + resumeText.slice(0, 4500),
-              },
-            ],
-          },
-        ],
-        inferenceConfig: {
-          maxTokens: 1400,
-          temperature: 0.3,
-        },
-      }),
-      { abortSignal: controller.signal }
-    );
-
-    const blocks = response.output?.message?.content ?? [];
-    const rawText = blocks.map((b) => ("text" in b && typeof b.text === "string" ? b.text : "")).join("\n");
-    const parsed = extractJsonObject(rawText);
-    if (!parsed) return null;
-
-    const rawScore = Number(parsed.score);
-    const score = Number.isFinite(rawScore) ? Math.max(15, Math.min(95, Math.round(rawScore))) : 55;
-    const tier = typeof parsed.tier === "string" && parsed.tier.trim() ? parsed.tier.trim() : score < 45 ? "High Biological API Risk" : score >= 75 ? "Control Room Ready" : "Transitional Executor";
-    const summary = typeof parsed.summary === "string" && parsed.summary.trim() ? parsed.summary.trim() : "Reframe your manual execution bullets around architecture, governance, and stakeholder outcomes.";
-    const traps = Array.isArray(parsed.traps) ? parsed.traps.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 5) : [];
-    const strengths = Array.isArray(parsed.strengths) ? parsed.strengths.filter((x): x is string => typeof x === "string" && x.trim().length > 0).slice(0, 4) : [];
-    const rewrites = Array.isArray(parsed.rewrites)
-      ? parsed.rewrites
-          .filter((r): r is RewriteItem => {
-            if (!r || typeof r !== "object") return false;
-            const item = r as Record<string, unknown>;
-            return typeof item.before === "string" && typeof item.after === "string" && typeof item.pillar === "string";
-          })
-          .slice(0, 4)
-      : [];
-
-    if (rewrites.length === 0) return null;
-
-    return {
-      score,
-      tier,
-      summary,
-      traps: traps.length > 0 ? traps : ["Check each bullet to ensure it highlights system ownership rather than manual execution."],
-      strengths: strengths.length > 0 ? strengths : ["Strong foundation to elevate into explicit governance and orchestration language."],
-      rewrites,
-      engine: "bedrock",
-    };
-  } catch (err) {
-    console.warn("[SKILL_SHIFT_BEDROCK_FALLBACK]", err instanceof Error ? err.message : String(err));
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const resumeText = typeof body?.resumeText === "string" ? body.resumeText.trim() : "";
-
-    if (resumeText.length < 40) {
-      return NextResponse.json(
-        { error: "Please paste at least a few resume bullets (40+ characters) for an accurate audit." },
-        { status: 400 }
-      );
-    }
-
-    const aiResult = await runBedrockAudit(resumeText);
-    if (aiResult) {
-      return NextResponse.json(aiResult);
-    }
-
-    return NextResponse.json(runHeuristicFallback(resumeText));
-  } catch {
-    return NextResponse.json({ error: "Invalid request payload." }, { status: 400 });
-  }
-}
-</file>
-
-<file path="src/app/api/subscribe/route.ts">
-import { NextResponse } from "next/server";
-import { Resource } from "sst";
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
-import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
-
-const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
-const ses = new SESv2Client({});
-
-function buildEmailContent(source: string) {
-  if (source === "resume-waitlist") {
-    return {
-      subject: "You are on the Priority Waitlist — 1-on-1 Resume Re-Architecture",
-      text: [
-        "You are on the priority waitlist for a 1-on-1 Resume Re-Architecture session with Brandyn Ewanek.",
-        "",
-        "Monthly consultation slots are limited and offered first-come, first-served to this list.",
-        "",
-        "While you wait, you also have full access to the 90-Day Orchestrator Vault:",
-        "https://skillshift.work/toolkit/vault",
-        "",
-        "— Brandyn Ewanek",
-        "The Skill Shift: From Execution to Orchestration",
-      ].join("\n"),
-      html: [
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
-        '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#dc2626;font-weight:700;">The Skill Shift</p>',
-        '<h1 style="font-size:22px;margin:8px 0 16px;">You are on the Priority Waitlist</h1>',
-        '<p>Thanks for joining the waitlist for a <strong>1-on-1 Resume Re-Architecture</strong> session. Monthly slots are limited and go to this list first.</p>',
-        '<p>While you wait, you can access all six interactive frameworks in the <strong>90-Day Orchestrator Vault</strong> anytime:</p>',
-        '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#dc2626;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;display:inline-block;">Open the Orchestrator Vault &rarr;</a></p>',
-        '<p style="color:#52525b;font-size:14px;">— Brandyn Ewanek<br/>Author of <em>The Skill Shift: From Execution to Orchestration</em></p>',
-        "</div>",
-      ].join(""),
-    };
-  }
-
-  if (source.includes("bulk") || source.includes("speaking")) {
-    return {
-      subject: "Received: The Skill Shift Bulk Orders & Executive Workshop Inquiry",
-      text: [
-        "Thanks for reaching out regarding Corporate Bulk Orders or Executive Workshops for The Skill Shift.",
-        "",
-        "Brandyn has received your inquiry and will follow up directly with bulk pricing, workshop outlines, and available dates.",
-        "",
-        "In the meantime, feel free to explore the interactive 90-Day Toolkit Vault:",
-        "https://skillshift.work/toolkit/vault",
-        "",
-        "— Brandyn Ewanek",
-        "skillshift.work",
-      ].join("\n"),
-      html: [
-        '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
-        '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#2563eb;font-weight:700;">The Skill Shift &middot; Advisory</p>',
-        '<h1 style="font-size:22px;margin:8px 0 16px;">Inquiry Received</h1>',
-        '<p>Thanks for reaching out about corporate bulk copies or executive workshops. I will follow up directly with pricing, workshop outlines, and upcoming availability.</p>',
-        '<p>In the meantime, you can preview the frameworks we use with leadership teams inside the vault:</p>',
-        '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#18181b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;display:inline-block;">Preview the 90-Day Vault &rarr;</a></p>',
-        '<p style="color:#52525b;font-size:14px;">— Brandyn Ewanek, CFA<br/>skillshift.work</p>',
-        "</div>",
-      ].join(""),
-    };
-  }
-
-  return {
-    subject: "Your Permanent Link: The 90-Day Orchestrator Toolkit Vault",
-    text: [
-      "Welcome to the control room.",
-      "",
-      "Here is your permanent link to the interactive 90-Day Orchestrator Toolkit Vault:",
-      "https://skillshift.work/toolkit/vault",
-      "",
-      "Inside the vault:",
-      "01. 80/20 AI Audit Matrix & 60-Minute Ctrl+C Tracker",
-      "02. 4-Pillar Taste Rubric Scorecard",
-      "03. Context Engineering Constraint Test & 3-Node Fracture Builder",
-      "04. Orchestrator OKR Matrix & IT Compliance Pitch Scripts",
-      "05. First 90 Days Action Plan Checklist (Weeks 1-12)",
-      "06. Biological API vs. Orchestrator Resume Checklist",
-      "",
-      "Quick start: Open Tab 01 and run the 60-minute Ctrl+C Audit during your next work block.",
-      "",
-      "Ready to test your resume? Run the free AI Orchestrator Audit here:",
-      "https://skillshift.work/resumeconsultation",
-      "",
-      "— Brandyn Ewanek",
-      "Author of The Skill Shift: From Execution to Orchestration",
-    ].join("\n"),
-    html: [
-      '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
-      '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#dc2626;font-weight:700;">The Skill Shift &middot; Companion Vault</p>',
-      '<h1 style="font-size:24px;margin:8px 0 16px;">Your 90-Day Orchestrator Toolkit Is Unlocked</h1>',
-      '<p>Bookmark this link — it is your permanent access to all six interactive frameworks from <em>The Skill Shift: From Execution to Orchestration</em>:</p>',
-      '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#dc2626;color:#ffffff;text-decoration:none;padding:14px 22px;border-radius:6px;font-weight:600;display:inline-block;">Open the 90-Day Toolkit Vault &rarr;</a></p>',
-      '<ul style="padding-left:18px;color:#3f3f46;font-size:14px;">',
-      '<li><strong>01.</strong> 80/20 AI Audit Matrix &amp; Ctrl+C Tracker</li>',
-      '<li><strong>02.</strong> 4-Pillar Taste Rubric Scorecard</li>',
-      '<li><strong>03.</strong> Context Engineering &amp; 3-Node Fracture Builder</li>',
-      '<li><strong>04.</strong> Orchestrator OKR Matrix &amp; IT Pitch Scripts</li>',
-      '<li><strong>05.</strong> First 90 Days Action Plan (Weeks 1-12)</li>',
-      '<li><strong>06.</strong> Biological API vs. Orchestrator Resume Checklist</li>',
-      '</ul>',
-      '<p style="margin-top:20px;font-size:14px;"><strong>Your first 15-minute win:</strong> Open Tab 01 and run the Ctrl+C Audit during your next work block, or run your experience bullets through the free <a href="https://skillshift.work/resumeconsultation" style="color:#2563eb;">AI Resume Audit</a>.</p>',
-      '<p style="color:#52525b;font-size:14px;margin-top:24px;">— Brandyn Ewanek<br/>Published by DataSimple.education</p>',
-      "</div>",
-    ].join(""),
-  };
-}
-
-export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-    const source = typeof body?.source === "string" ? body.source.trim().slice(0, 64) : "unknown";
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
-    }
-
-    const now = new Date().toISOString();
-
-    // 1. Persist lead in DynamoDB
-    await ddb.send(
-      new PutCommand({
-        TableName: Resource.LeadsTable.name,
-        Item: {
-          email,
-          source,
-          createdAt: now,
-          updatedAt: now,
-          status: "active",
-        },
-      })
-    );
-
-    // 2. Send welcome email via Amazon SES (fail-soft if SES is still in Sandbox mode)
-    let emailSent = false;
-    try {
-      const senderDomain = Resource.SkillShiftEmail.sender;
-      const fromAddress = senderDomain.includes("@")
-        ? senderDomain
-        : "Brandyn Ewanek <hello@" + senderDomain + ">";
-      const content = buildEmailContent(source);
-
-      await ses.send(
-        new SendEmailCommand({
-          FromEmailAddress: fromAddress,
-          Destination: { ToAddresses: [email] },
-          Content: {
-            Simple: {
-              Subject: { Data: content.subject, Charset: "UTF-8" },
-              Body: {
-                Text: { Data: content.text, Charset: "UTF-8" },
-                Html: { Data: content.html, Charset: "UTF-8" },
-              },
-            },
-          },
-        })
-      );
-      emailSent = true;
-    } catch (sesErr) {
-      console.warn("[SKILL_SHIFT_SES_WARNING]", sesErr instanceof Error ? sesErr.message : String(sesErr));
-    }
-
-    return NextResponse.json({ ok: true, emailSent });
-  } catch (err) {
-    console.error("[SKILL_SHIFT_SUBSCRIBE_ERROR]", err);
-    return NextResponse.json({ error: "Unable to process signup right now. Please try again." }, { status: 500 });
-  }
-}
-</file>
-
-<file path="src/app/calculator/page.tsx">
-import LeakageCalculator from "@/components/LeakageCalculator";
-
-export default function CalculatorPage() {
-  return (
-    <main className="py-12">
-      <section className="mx-auto max-w-6xl px-6 pt-8 pb-4">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
-          skillshift.work/calculator
-        </p>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-          Cognitive Leakage Calculator
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-zinc-400">
-          Based on Chapter 8&apos;s <em>Ctrl+C Audit</em>. Measure the real dollar cost of acting as a Biological API and see how much bandwidth you can reallocate to high-stakes strategy.
-        </p>
-      </section>
-      <LeakageCalculator />
-    </main>
   );
 }
 </file>
@@ -1769,201 +1631,179 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 }
 </file>
 
-<file path="src/app/about/page.tsx">
-import Link from "next/link";
-import ToolkitForm from "@/components/ToolkitForm";
+<file path="src/app/api/subscribe/route.ts">
+import { NextResponse } from "next/server";
+import { Resource } from "sst";
+import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { SESv2Client, SendEmailCommand } from "@aws-sdk/client-sesv2";
 
-const BULK_TIERS = [
-  {
-    tier: "TEAM PACK",
-    copies: "25+ Copies",
-    price: "Book Cost + Bonus",
-    highlight: false,
-    perks: [
-      "25+ softcover copies shipped to your office or remote team",
-      "Team license for the 90-Day Orchestrator's Toolkit & OKR Matrix",
-      "Live 60-minute virtual Q&A and Ctrl+C Audit kickoff with Brandyn",
-    ],
-  },
-  {
-    tier: "DEPARTMENT ROLLOUT",
-    copies: "100+ Copies",
-    price: "Most Popular",
-    highlight: true,
-    perks: [
-      "100+ softcover copies for leadership and department operators",
-      "Live 60–90 min Executive Briefing Keynote (virtual or GTA/Toronto)",
-      "Custom Governance & Native AI Risk checklist for your IT/HR leads",
-    ],
-  },
-  {
-    tier: "ENTERPRISE TRANSFORMATION",
-    copies: "250+ Copies",
-    price: "Custom Advisory",
-    highlight: false,
-    perks: [
-      "250+ softcover copies across business units",
-      "Half-Day Mixed-Team Manager Workshop + Safe Sandbox Lab",
-      "Executive debrief on bifurcating agent KPIs from human OKRs",
-    ],
-  },
-];
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+const ses = new SESv2Client({});
 
-const WORKSHOPS = [
-  {
-    title: "Executive Briefing: From Execution to Orchestration",
-    audience: "C-Suite & VPs (60–90 Min Keynote)",
-    desc: "Why North American enterprises cannot afford to sit out the agentic shift, how to govern native AI without data leaks, and how to hedge algorithmic liability.",
-  },
-  {
-    title: "The Mixed-Team Manager Workshop",
-    audience: "Directors & Team Leads (Half-Day)",
-    desc: "Hands-on rollout of the Orchestrator OKR Matrix, bifurcating agent KPIs from human outcomes, and eliminating Workslop with the 4-Pillar Taste Rubric.",
-  },
-  {
-    title: "Safe Sandbox & Context Engineering Lab",
-    audience: "Analysts, Engineers & Operators (Half-Day)",
-    desc: "Practical workflow fracturing, compliant API handoffs, and moving teams off ad-hoc chat prompts into structured agentic pipelines.",
-  },
-];
+function buildEmailContent(source: string) {
+  if (source === "resume-waitlist") {
+    return {
+      subject: "You are on the Priority Waitlist — 1-on-1 Resume Re-Architecture",
+      text: [
+        "You are on the priority waitlist for a 1-on-1 Resume Re-Architecture session with Brandyn Ewanek.",
+        "",
+        "Monthly consultation slots are limited and offered first-come, first-served to this list.",
+        "",
+        "While you wait, you also have full access to the 90-Day Orchestrator Vault:",
+        "https://skillshift.work/toolkit/vault",
+        "",
+        "— Brandyn Ewanek",
+        "The Skill Shift: From Execution to Orchestration",
+      ].join("\n"),
+      html: [
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
+        '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#dc2626;font-weight:700;">The Skill Shift</p>',
+        '<h1 style="font-size:22px;margin:8px 0 16px;">You are on the Priority Waitlist</h1>',
+        '<p>Thanks for joining the waitlist for a <strong>1-on-1 Resume Re-Architecture</strong> session. Monthly slots are limited and go to this list first.</p>',
+        '<p>While you wait, you can access all six interactive frameworks in the <strong>90-Day Orchestrator Vault</strong> anytime:</p>',
+        '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#dc2626;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;display:inline-block;">Open the Orchestrator Vault &rarr;</a></p>',
+        '<p style="color:#52525b;font-size:14px;">— Brandyn Ewanek<br/>Author of <em>The Skill Shift: From Execution to Orchestration</em></p>',
+        "</div>",
+      ].join(""),
+    };
+  }
 
-export default function AboutPage() {
-  return (
-    <main className="mx-auto max-w-5xl px-6 py-20">
-      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
-        Author, Bulk Orders &amp; Advisory
-      </p>
-      <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-        Brandyn Ewanek, CFA
-      </h1>
+  if (source.includes("bulk") || source.includes("speaking")) {
+    return {
+      subject: "Received: The Skill Shift Bulk Orders & Executive Workshop Inquiry",
+      text: [
+        "Thanks for reaching out regarding Corporate Bulk Orders or Executive Workshops for The Skill Shift.",
+        "",
+        "Brandyn has received your inquiry and will follow up directly with bulk pricing, workshop outlines, and available dates.",
+        "",
+        "In the meantime, feel free to explore the interactive 90-Day Toolkit Vault:",
+        "https://skillshift.work/toolkit/vault",
+        "",
+        "— Brandyn Ewanek",
+        "skillshift.work",
+      ].join("\n"),
+      html: [
+        '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
+        '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#2563eb;font-weight:700;">The Skill Shift &middot; Advisory</p>',
+        '<h1 style="font-size:22px;margin:8px 0 16px;">Inquiry Received</h1>',
+        '<p>Thanks for reaching out about corporate bulk copies or executive workshops. I will follow up directly with pricing, workshop outlines, and upcoming availability.</p>',
+        '<p>In the meantime, you can preview the frameworks we use with leadership teams inside the vault:</p>',
+        '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#18181b;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:600;display:inline-block;">Preview the 90-Day Vault &rarr;</a></p>',
+        '<p style="color:#52525b;font-size:14px;">— Brandyn Ewanek, CFA<br/>skillshift.work</p>',
+        "</div>",
+      ].join(""),
+    };
+  }
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
-        <div className="space-y-5 text-base leading-relaxed text-zinc-300 lg:col-span-7">
-          <p>
-            I didn&apos;t start my career theorizing about artificial intelligence. I started in the trenches of high finance—spending eight years in investment management before moving into private equity in Colombia and stepping into the role of Head of Risk and Analytics at a fast-moving fintech.
-          </p>
-          <p>
-            When leadership handed me an existential mandate to build a predictive risk model from scratch, it dragged me directly into data science and machine learning. Since then, I have completed a B.Sc. in Applied Artificial Intelligence, earned cloud generative AI architecture credentials, founded <strong className="text-white">DataSimple.education</strong>, and mentored over 300 professionals transitioning into data science and AI engineering.
-          </p>
-          <p>
-            And no, I don&apos;t live in an ivory tower. Most of the architectures in this book were stress-tested in a condo in Vaughan—where my &ldquo;flawless&rdquo; multi-agent pipelines have crashed more than once because one of our two cats walked across my keyboard. Real systems have to survive real chaos, not just look clean on a slide deck.
-          </p>
-        </div>
+  return {
+    subject: "Your Permanent Link: The 90-Day Orchestrator Toolkit Vault",
+    text: [
+      "Welcome to the control room.",
+      "",
+      "Here is your permanent link to the interactive 90-Day Orchestrator Toolkit Vault:",
+      "https://skillshift.work/toolkit/vault",
+      "",
+      "Inside the vault:",
+      "01. 80/20 AI Audit Matrix & 60-Minute Ctrl+C Tracker",
+      "02. 4-Pillar Taste Rubric Scorecard",
+      "03. Context Engineering Constraint Test & 3-Node Fracture Builder",
+      "04. Orchestrator OKR Matrix & IT Compliance Pitch Scripts",
+      "05. First 90 Days Action Plan Checklist (Weeks 1-12)",
+      "06. Biological API vs. Orchestrator Resume Checklist",
+      "",
+      "Quick start: Open Tab 01 and run the 60-minute Ctrl+C Audit during your next work block.",
+      "",
+      "Ready to test your resume? Run the free AI Orchestrator Audit here:",
+      "https://skillshift.work/resumeconsultation",
+      "",
+      "— Brandyn Ewanek",
+      "Author of The Skill Shift: From Execution to Orchestration",
+      "",
+      "P.S. When you reach Month 3 (The Sovereign Megaphone) and want your Brand DNA and Taste Rubric enforced automatically, check out Resonate Campaigns: https://resonatecampaigns.com",
+    ].join("\n"),
+    html: [
+      '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
+      '<p style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#dc2626;font-weight:700;">The Skill Shift &middot; Companion Vault</p>',
+      '<h1 style="font-size:24px;margin:8px 0 16px;">Your 90-Day Orchestrator Toolkit Is Unlocked</h1>',
+      '<p>Bookmark this link — it is your permanent access to all six interactive frameworks from <em>The Skill Shift: From Execution to Orchestration</em>:</p>',
+      '<p style="margin:24px 0;"><a href="https://skillshift.work/toolkit/vault" style="background:#dc2626;color:#ffffff;text-decoration:none;padding:14px 22px;border-radius:6px;font-weight:600;display:inline-block;">Open the 90-Day Toolkit Vault &rarr;</a></p>',
+      '<ul style="padding-left:18px;color:#3f3f46;font-size:14px;">',
+      '<li><strong>01.</strong> 80/20 AI Audit Matrix &amp; Ctrl+C Tracker</li>',
+      '<li><strong>02.</strong> 4-Pillar Taste Rubric Scorecard</li>',
+      '<li><strong>03.</strong> Context Engineering &amp; 3-Node Fracture Builder</li>',
+      '<li><strong>04.</strong> Orchestrator OKR Matrix &amp; IT Pitch Scripts</li>',
+      '<li><strong>05.</strong> First 90 Days Action Plan (Weeks 1-12)</li>',
+      '<li><strong>06.</strong> Biological API vs. Orchestrator Resume Checklist</li>',
+      '</ul>',
+      '<p style="margin-top:20px;font-size:14px;"><strong>Your first 15-minute win:</strong> Open Tab 01 and run the Ctrl+C Audit during your next work block, or run your experience bullets through the free <a href="https://skillshift.work/resumeconsultation" style="color:#2563eb;">AI Resume Audit</a>.</p>',
+      '<p style="color:#52525b;font-size:14px;margin-top:24px;">— Brandyn Ewanek<br/>Published by DataSimple.education</p>',
+      '<p style="color:#71717a;font-size:13px;border-top:1px solid #e4e4e7;padding-top:14px;margin-top:20px;"><strong>P.S.</strong> Ready for Month 3 (The Sovereign Megaphone)? Enforce your Brand DNA and Taste Rubric automatically with <a href="https://resonatecampaigns.com" style="color:#2563eb;">Resonate Campaigns</a>.</p>',
+      "</div>",
+    ].join(""),
+  };
+}
 
-        <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-7 lg:col-span-5">
-          <p className="font-mono text-xs font-bold uppercase tracking-widest text-red-400">
-            Credentials &amp; Track Record
-          </p>
-          <ul className="mt-5 space-y-3 text-sm text-zinc-300">
-            <li className="border-b border-white/10 pb-3">CFA Charterholder &amp; Former Head of Risk &amp; Analytics</li>
-            <li className="border-b border-white/10 pb-3">B.Sc. in Applied Artificial Intelligence</li>
-            <li className="border-b border-white/10 pb-3">AWS Certified Generative AI Developer &amp; Azure AI Engineer</li>
-            <li className="border-b border-white/10 pb-3">300+ Data Science &amp; AI Professionals Mentored</li>
-            <li>Founder of DataSimple.education &middot; Author of <em>Parallel Productivity</em> &amp; <em>The Skill Shift</em></li>
-          </ul>
-        </div>
-      </div>
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const source = typeof body?.source === "string" ? body.source.trim().slice(0, 64) : "unknown";
 
-      {/* CORPORATE BULK ORDERS */}
-      <section id="bulk" className="mt-20 border-t border-white/10 pt-16">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
-          Equip Your Organization
-        </p>
-        <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
-          Corporate Bulk Book Orders
-        </h2>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
-          Aligning a whole department around AI governance and orchestration beats ad-hoc tool adoption. Order copies for your team and unlock live executive sessions at zero extra speaking fee.
-        </p>
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {BULK_TIERS.map((b) => (
-            <div
-              key={b.tier}
-              className={
-                "flex flex-col justify-between rounded-2xl border p-7 " +
-                (b.highlight
-                  ? "border-red-500/60 bg-zinc-900/80 shadow-lg shadow-red-600/10"
-                  : "border-white/10 bg-zinc-900/40")
-              }
-            >
-              <div>
-                <div className="flex items-center justify-between font-mono text-[11px]">
-                  <span className="font-bold uppercase tracking-widest text-blue-400">{b.tier}</span>
-                  <span className={b.highlight ? "text-red-400 font-semibold" : "text-zinc-500"}>
-                    {b.price}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-2xl font-extrabold text-white">{b.copies}</h3>
-                <ul className="mt-5 space-y-3 text-sm text-zinc-300">
-                  {b.perks.map((perk) => (
-                    <li key={perk} className="flex gap-2.5">
-                      <span className="text-red-400">&rarr;</span>
-                      <span>{perk}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <a
-                href="#speaking"
-                className={
-                  "mt-8 block rounded-lg px-4 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider transition " +
-                  (b.highlight
-                    ? "bg-red-600 text-white hover:bg-red-500"
-                    : "border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/10")
-                }
-              >
-                Request Bulk Quote
-              </a>
-            </div>
-          ))}
-        </div>
-      </section>
+    const now = new Date().toISOString();
 
-      {/* KEYNOTES & WORKSHOPS */}
-      <section id="speaking" className="mt-20 border-t border-white/10 pt-16">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
-          Keynotes &amp; Corporate Training
-        </p>
-        <h2 className="mt-2 text-3xl font-bold text-white">
-          Bring The Skill Shift to Your Team
-        </h2>
+    // 1. Persist lead in DynamoDB
+    await ddb.send(
+      new PutCommand({
+        TableName: Resource.LeadsTable.name,
+        Item: {
+          email,
+          source,
+          createdAt: now,
+          updatedAt: now,
+          status: "active",
+        },
+      })
+    );
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {WORKSHOPS.map((w) => (
-            <div key={w.title} className="rounded-2xl border border-white/10 bg-zinc-900/40 p-6">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-400">
-                {w.audience}
-              </p>
-              <h3 className="mt-2 text-lg font-bold text-white">{w.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400">{w.desc}</p>
-            </div>
-          ))}
-        </div>
+    // 2. Send welcome email via Amazon SES (fail-soft if SES is still in Sandbox mode)
+    let emailSent = false;
+    try {
+      const senderDomain = Resource.SkillShiftEmail.sender;
+      const fromAddress = senderDomain.includes("@")
+        ? senderDomain
+        : "Brandyn Ewanek <hello@" + senderDomain + ">";
+      const content = buildEmailContent(source);
 
-        <div className="mt-10 rounded-2xl border border-white/10 bg-zinc-900/70 p-8 sm:p-10">
-          <h3 className="text-2xl font-bold text-white">
-            Request Bulk Orders, Workshops, or Speaking Dates
-          </h3>
-          <p className="mt-2 max-w-xl text-sm text-zinc-400">
-            Drop your work email below and I will send over bulk pricing, workshop outlines, and available Q1/Q2 dates directly.
-          </p>
-          <div className="mt-6 max-w-xl">
-            <ToolkitForm
-              source="bulk-and-speaking-inquiry"
-              buttonLabel="Send Bulk & Workshop Details"
-              becauseNote="Direct response from Brandyn — no agency middlemen."
-            />
-          </div>
-          <div className="mt-5">
-            <Link href="/resumeconsultation" className="font-mono text-xs text-zinc-400 underline hover:text-white">
-              Looking for individual 1-on-1 career coaching? Visit /resumeconsultation &rarr;
-            </Link>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+      await ses.send(
+        new SendEmailCommand({
+          FromEmailAddress: fromAddress,
+          Destination: { ToAddresses: [email] },
+          Content: {
+            Simple: {
+              Subject: { Data: content.subject, Charset: "UTF-8" },
+              Body: {
+                Text: { Data: content.text, Charset: "UTF-8" },
+                Html: { Data: content.html, Charset: "UTF-8" },
+              },
+            },
+          },
+        })
+      );
+      emailSent = true;
+    } catch (sesErr) {
+      console.warn("[SKILL_SHIFT_SES_WARNING]", sesErr instanceof Error ? sesErr.message : String(sesErr));
+    }
+
+    return NextResponse.json({ ok: true, emailSent });
+  } catch (err) {
+    console.error("[SKILL_SHIFT_SUBSCRIBE_ERROR]", err);
+    return NextResponse.json({ error: "Unable to process signup right now. Please try again." }, { status: 500 });
+  }
 }
 </file>
 
@@ -2291,6 +2131,216 @@ declare module "sst" {
 
 import "sst"
 export {}
+</file>
+
+<file path="src/app/about/page.tsx">
+import Link from "next/link";
+import ToolkitForm from "@/components/ToolkitForm";
+
+const BULK_TIERS = [
+  {
+    tier: "TEAM PACK",
+    copies: "25+ Copies",
+    price: "Book Cost + Bonus",
+    highlight: false,
+    perks: [
+      "25+ softcover copies shipped to your office or remote team",
+      "Team license for the 90-Day Orchestrator's Toolkit & OKR Matrix",
+      "Live 60-minute virtual Q&A and Ctrl+C Audit kickoff with Brandyn",
+    ],
+  },
+  {
+    tier: "DEPARTMENT ROLLOUT",
+    copies: "100+ Copies",
+    price: "Most Popular",
+    highlight: true,
+    perks: [
+      "100+ softcover copies for leadership and department operators",
+      "Live 60–90 min Executive Briefing Keynote (virtual or GTA/Toronto)",
+      "Custom Governance & Native AI Risk checklist for your IT/HR leads",
+    ],
+  },
+  {
+    tier: "ENTERPRISE TRANSFORMATION",
+    copies: "250+ Copies",
+    price: "Custom Advisory",
+    highlight: false,
+    perks: [
+      "250+ softcover copies across business units",
+      "Half-Day Mixed-Team Manager Workshop + Safe Sandbox Lab",
+      "Executive debrief on bifurcating agent KPIs from human OKRs",
+    ],
+  },
+];
+
+const WORKSHOPS = [
+  {
+    title: "Executive Briefing: From Execution to Orchestration",
+    audience: "C-Suite & VPs (60–90 Min Keynote)",
+    desc: "Why North American enterprises cannot afford to sit out the agentic shift, how to govern native AI without data leaks, and how to hedge algorithmic liability.",
+  },
+  {
+    title: "The Mixed-Team Manager Workshop",
+    audience: "Directors & Team Leads (Half-Day)",
+    desc: "Hands-on rollout of the Orchestrator OKR Matrix, bifurcating agent KPIs from human outcomes, and eliminating Workslop with the 4-Pillar Taste Rubric.",
+  },
+  {
+    title: "Safe Sandbox & Context Engineering Lab",
+    audience: "Analysts, Engineers & Operators (Half-Day)",
+    desc: "Practical workflow fracturing, compliant API handoffs, and moving teams off ad-hoc chat prompts into structured agentic pipelines.",
+  },
+];
+
+export default function AboutPage() {
+  return (
+    <main className="mx-auto max-w-5xl px-6 py-20">
+      <p className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
+        Author, Bulk Orders &amp; Advisory
+      </p>
+      <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+        Brandyn Ewanek, CFA
+      </h1>
+
+      <div className="mt-10 grid gap-10 lg:grid-cols-12">
+        <div className="space-y-5 text-base leading-relaxed text-zinc-300 lg:col-span-7">
+          <p>
+            I didn&apos;t start my career theorizing about artificial intelligence. I started in the trenches of high finance—spending eight years in investment management before moving into private equity in Colombia and stepping into the role of Head of Risk and Analytics at a fast-moving fintech.
+          </p>
+          <p>
+            When leadership handed me an existential mandate to build a predictive risk model from scratch, it dragged me directly into data science and machine learning. Since then, I have completed a B.Sc. in Applied Artificial Intelligence, earned cloud generative AI architecture credentials, founded <strong className="text-white">DataSimple.education</strong>, and mentored over 300 professionals transitioning into data science and AI engineering.
+          </p>
+          <p>
+            And no, I don&apos;t live in an ivory tower. Most of the architectures in this book were stress-tested in a condo in Vaughan—where my &ldquo;flawless&rdquo; multi-agent pipelines have crashed more than once because one of our two cats walked across my keyboard. Real systems have to survive real chaos, not just look clean on a slide deck.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-7 lg:col-span-5">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-red-400">
+            Credentials &amp; Track Record
+          </p>
+          <ul className="mt-5 space-y-3 text-sm text-zinc-300">
+            <li className="border-b border-white/10 pb-3">CFA Charterholder &amp; Former Head of Risk &amp; Analytics</li>
+            <li className="border-b border-white/10 pb-3">B.Sc. in Applied Artificial Intelligence</li>
+            <li className="border-b border-white/10 pb-3">AWS Certified Generative AI Developer &amp; Azure AI Engineer</li>
+            <li className="border-b border-white/10 pb-3">300+ Data Science &amp; AI Professionals Mentored</li>
+            <li className="border-b border-white/10 pb-3">
+              Founder of{" "}
+              <a
+                href="https://resonatecampaigns.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-400 underline underline-offset-4 hover:text-blue-300"
+              >
+                Resonate Campaigns
+              </a>{" "}
+              (AI Authority &amp; Campaign Engine)
+            </li>
+            <li>Founder of DataSimple.education &middot; Author of <em>Parallel Productivity</em> &amp; <em>The Skill Shift</em></li>
+          </ul>
+        </div>
+      </div>
+
+      {/* CORPORATE BULK ORDERS */}
+      <section id="bulk" className="mt-20 border-t border-white/10 pt-16">
+        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
+          Equip Your Organization
+        </p>
+        <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">
+          Corporate Bulk Book Orders
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">
+          Aligning a whole department around AI governance and orchestration beats ad-hoc tool adoption. Order copies for your team and unlock live executive sessions at zero extra speaking fee.
+        </p>
+
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {BULK_TIERS.map((b) => (
+            <div
+              key={b.tier}
+              className={
+                "flex flex-col justify-between rounded-2xl border p-7 " +
+                (b.highlight
+                  ? "border-red-500/60 bg-zinc-900/80 shadow-lg shadow-red-600/10"
+                  : "border-white/10 bg-zinc-900/40")
+              }
+            >
+              <div>
+                <div className="flex items-center justify-between font-mono text-[11px]">
+                  <span className="font-bold uppercase tracking-widest text-blue-400">{b.tier}</span>
+                  <span className={b.highlight ? "text-red-400 font-semibold" : "text-zinc-500"}>
+                    {b.price}
+                  </span>
+                </div>
+                <h3 className="mt-3 text-2xl font-extrabold text-white">{b.copies}</h3>
+                <ul className="mt-5 space-y-3 text-sm text-zinc-300">
+                  {b.perks.map((perk) => (
+                    <li key={perk} className="flex gap-2.5">
+                      <span className="text-red-400">&rarr;</span>
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <a
+                href="#speaking"
+                className={
+                  "mt-8 block rounded-lg px-4 py-3 text-center font-mono text-xs font-semibold uppercase tracking-wider transition " +
+                  (b.highlight
+                    ? "bg-red-600 text-white hover:bg-red-500"
+                    : "border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/10")
+                }
+              >
+                Request Bulk Quote
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* KEYNOTES & WORKSHOPS */}
+      <section id="speaking" className="mt-20 border-t border-white/10 pt-16">
+        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
+          Keynotes &amp; Corporate Training
+        </p>
+        <h2 className="mt-2 text-3xl font-bold text-white">
+          Bring The Skill Shift to Your Team
+        </h2>
+
+        <div className="mt-8 grid gap-6 md:grid-cols-3">
+          {WORKSHOPS.map((w) => (
+            <div key={w.title} className="rounded-2xl border border-white/10 bg-zinc-900/40 p-6">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-blue-400">
+                {w.audience}
+              </p>
+              <h3 className="mt-2 text-lg font-bold text-white">{w.title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">{w.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-2xl border border-white/10 bg-zinc-900/70 p-8 sm:p-10">
+          <h3 className="text-2xl font-bold text-white">
+            Request Bulk Orders, Workshops, or Speaking Dates
+          </h3>
+          <p className="mt-2 max-w-xl text-sm text-zinc-400">
+            Drop your work email below and I will send over bulk pricing, workshop outlines, and available Q1/Q2 dates directly.
+          </p>
+          <div className="mt-6 max-w-xl">
+            <ToolkitForm
+              source="bulk-and-speaking-inquiry"
+              buttonLabel="Send Bulk & Workshop Details"
+              becauseNote="Direct response from Brandyn — no agency middlemen."
+            />
+          </div>
+          <div className="mt-5">
+            <Link href="/resumeconsultation" className="font-mono text-xs text-zinc-400 underline hover:text-white">
+              Looking for individual 1-on-1 career coaching? Visit /resumeconsultation &rarr;
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
 </file>
 
 <file path="src/components/Navbar.tsx">
@@ -3052,6 +3102,7 @@ export default function RootLayout({
                   <li><Link href="/about" className="hover:text-white transition">About Brandyn</Link></li>
                   <li><Link href="/about#speaking" className="hover:text-white transition">Executive Workshops</Link></li>
                   <li><a href="https://datasimple.education" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">DataSimple.education</a></li>
+                  <li><a href="https://resonatecampaigns.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Resonate Campaigns</a></li>
                 </ul>
               </div>
             </div>
@@ -3252,7 +3303,7 @@ export default function HomePage() {
               For years, I taught professionals Python syntax and data pipelines 8 hours a day. The week ChatGPT launched, beginner attendance fell off a cliff. Syntax had been commoditized to zero overnight.
             </p>
             <p className="mt-4 text-base leading-relaxed text-zinc-400">
-              My career didn&apos;t collapse—it elevated. Master&apos;s and PhD candidates stopped hiring me to write code and started hiring me for <strong className="text-zinc-100">architecture, taste, and high-stakes judgment</strong>. Today, that exact shift is hitting every white-collar desk: Mark spends 3.5 hours fighting CSVs while Elena spends 15 minutes reviewing her autonomous agent dashboard.
+              My career didn&apos;t collapse, it elevated. Master&apos;s candidates, PhDs, and international SMEs stopped paying for raw code and started hiring me for <strong className="text-zinc-100">architecture, taste, and high-stakes judgment</strong>, designing and implementing applied AI solutions built for production. Today, that exact shift is hitting every white-collar desk: Mark spends 3.5 hours fighting CSVs while Elena spends 15 minutes reviewing her autonomous agent dashboard.
             </p>
             <div className="mt-6">
               <Link
