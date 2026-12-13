@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import BrandMark from "@/components/BrandMark";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -36,9 +37,7 @@ export default function RootLayout({
           <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-12">
             <div className="md:col-span-5">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded bg-red-600 font-mono text-[10px] font-bold text-white">
-                  SS
-                </span>
+                <BrandMark className="h-6 w-6 shrink-0" />
                 <span className="font-mono text-xs font-bold uppercase tracking-widest text-white">
                   THE SKILL SHIFT
                 </span>

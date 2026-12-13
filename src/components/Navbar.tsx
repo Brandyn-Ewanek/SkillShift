@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import BrandMark from "./BrandMark";
 
 const LINKS = [
   { href: "/playbook", label: "Playbook" },
@@ -20,9 +21,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 border-b border-white/10 bg-zinc-950/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-gradient-to-br from-red-600 to-red-700 font-mono text-xs font-bold text-white shadow-lg shadow-red-600/25">
-            SS
-          </span>
+          <BrandMark className="h-8 w-8 shrink-0" />
           <div className="leading-tight">
             <span className="block text-sm font-bold tracking-tight text-white">
               THE SKILL SHIFT
