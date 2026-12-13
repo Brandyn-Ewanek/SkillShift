@@ -186,7 +186,7 @@ export default function HomePage() {
               For years, I taught professionals Python syntax and data pipelines 8 hours a day. The week ChatGPT launched, beginner attendance fell off a cliff. Syntax had been commoditized to zero overnight.
             </p>
             <p className="mt-4 text-base leading-relaxed text-zinc-400">
-              My career didn&apos;t collapse—it elevated. Master&apos;s and PhD candidates stopped hiring me to write code and started hiring me for <strong className="text-zinc-100">architecture, taste, and high-stakes judgment</strong>. Today, that exact shift is hitting every white-collar desk: Mark spends 3.5 hours fighting CSVs while Elena spends 15 minutes reviewing her autonomous agent dashboard.
+              My career didn&apos;t collapse, it elevated. Master&apos;s candidates, PhDs, and international SMEs stopped paying for raw code and started hiring me for <strong className="text-zinc-100">architecture, taste, and high-stakes judgment</strong>, designing and implementing applied AI solutions built for production. Today, that exact shift is hitting every white-collar desk: Mark spends 3.5 hours fighting CSVs while Elena spends 15 minutes reviewing her autonomous agent dashboard.
             </p>
             <div className="mt-6">
               <Link
