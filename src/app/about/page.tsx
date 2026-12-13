@@ -87,6 +87,18 @@ export default function AboutPage() {
             <li className="border-b border-white/10 pb-3">B.Sc. in Applied Artificial Intelligence</li>
             <li className="border-b border-white/10 pb-3">AWS Certified Generative AI Developer &amp; Azure AI Engineer</li>
             <li className="border-b border-white/10 pb-3">300+ Data Science &amp; AI Professionals Mentored</li>
+            <li className="border-b border-white/10 pb-3">
+              Founder of{" "}
+              <a
+                href="https://resonatecampaigns.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-400 underline underline-offset-4 hover:text-blue-300"
+              >
+                Resonate Campaigns
+              </a>{" "}
+              (AI Authority &amp; Campaign Engine)
+            </li>
             <li>Founder of DataSimple.education &middot; Author of <em>Parallel Productivity</em> &amp; <em>The Skill Shift</em></li>
           </ul>
         </div>

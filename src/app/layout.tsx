@@ -82,6 +82,7 @@ export default function RootLayout({
                   <li><Link href="/about" className="hover:text-white transition">About Brandyn</Link></li>
                   <li><Link href="/about#speaking" className="hover:text-white transition">Executive Workshops</Link></li>
                   <li><a href="https://datasimple.education" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">DataSimple.education</a></li>
+                  <li><a href="https://resonatecampaigns.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Resonate Campaigns</a></li>
                 </ul>
               </div>
             </div>

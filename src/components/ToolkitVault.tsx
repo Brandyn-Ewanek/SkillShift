@@ -506,9 +506,22 @@ export default function ToolkitVault() {
               </div>
             </div>
 
-            <p className="mt-8 border-t border-white/10 pt-4 font-mono text-[11px] text-zinc-500">
-              Rule: Never ship a 10-page AI draft when a razor-sharp 1-page brief wins the decision.
-            </p>
+            <div className="mt-8 space-y-3 border-t border-white/10 pt-4">
+              <p className="font-mono text-[11px] text-zinc-500">
+                Rule: Never ship a 10-page AI draft when a razor-sharp 1-page brief wins the decision.
+              </p>
+              <p className="no-print text-xs text-zinc-400">
+                Want your Brand DNA and Taste Rubric enforced automatically?{" "}
+                <a
+                  href="https://resonatecampaigns.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-blue-400 underline underline-offset-4 hover:text-blue-300"
+                >
+                  Try Resonate Campaigns &rarr;
+                </a>
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -778,6 +791,28 @@ export default function ToolkitVault() {
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="no-print mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-500/30 bg-zinc-950 p-6">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-400">
+                Month 3 Accelerator &middot; The Sovereign Megaphone
+              </p>
+              <h3 className="mt-1 text-lg font-bold text-white">
+                Skip building Month 3 from scratch
+              </h3>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-zinc-400">
+                Run your Thought Leadership Engine on Resonate Campaigns — a closed-world AI authority engine that locks in your Brand Vault, stories, and Taste Rubric with zero generic Workslop.
+              </p>
+            </div>
+            <a
+              href="https://resonatecampaigns.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg bg-blue-600 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-blue-500"
+            >
+              Explore Resonate Campaigns &rarr;
+            </a>
           </div>
         </div>
       )}

@@ -85,6 +85,8 @@ function buildEmailContent(source: string) {
       "",
       "— Brandyn Ewanek",
       "Author of The Skill Shift: From Execution to Orchestration",
+      "",
+      "P.S. When you reach Month 3 (The Sovereign Megaphone) and want your Brand DNA and Taste Rubric enforced automatically, check out Resonate Campaigns: https://resonatecampaigns.com",
     ].join("\n"),
     html: [
       '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:560px;margin:0 auto;color:#18181b;line-height:1.6;">',
@@ -102,6 +104,7 @@ function buildEmailContent(source: string) {
       '</ul>',
       '<p style="margin-top:20px;font-size:14px;"><strong>Your first 15-minute win:</strong> Open Tab 01 and run the Ctrl+C Audit during your next work block, or run your experience bullets through the free <a href="https://skillshift.work/resumeconsultation" style="color:#2563eb;">AI Resume Audit</a>.</p>',
       '<p style="color:#52525b;font-size:14px;margin-top:24px;">— Brandyn Ewanek<br/>Published by DataSimple.education</p>',
+      '<p style="color:#71717a;font-size:13px;border-top:1px solid #e4e4e7;padding-top:14px;margin-top:20px;"><strong>P.S.</strong> Ready for Month 3 (The Sovereign Megaphone)? Enforce your Brand DNA and Taste Rubric automatically with <a href="https://resonatecampaigns.com" style="color:#2563eb;">Resonate Campaigns</a>.</p>',
       "</div>",
     ].join(""),
   };
