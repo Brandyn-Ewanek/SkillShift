@@ -25,6 +25,15 @@ export default $config({
     new sst.aws.Nextjs("SkillShiftWeb", {
       buildCommand: "npx --yes @opennextjs/aws@latest build",
       link: [leadsTable, email],
+      permissions: [
+        {
+          actions: ["bedrock:InvokeModel"],
+          resources: [
+            "arn:aws:bedrock:*::foundation-model/*",
+            "arn:aws:bedrock:*:*:inference-profile/*",
+          ],
+        },
+      ],
       domain: {
         name: "skillshift.work",
         redirects: ["www.skillshift.work"],

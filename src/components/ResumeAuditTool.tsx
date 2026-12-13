@@ -10,6 +10,7 @@ interface AuditResult {
   traps: string[];
   strengths: string[];
   rewrites: { before: string; after: string; pillar: string }[];
+  engine?: "bedrock" | "heuristic";
 }
 
 const SAMPLE_RESUME = [
@@ -25,11 +26,13 @@ export default function ResumeAuditTool() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<AuditResult | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function handleAudit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setCopied(false);
 
     try {
       const res = await fetch("/api/resume-audit", {
@@ -48,6 +51,18 @@ export default function ResumeAuditTool() {
       setError("Network error while running the audit. Please try again.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function copyRewrites() {
+    if (!result) return;
+    const text = result.rewrites.map((r) => "- " + r.after).join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
     }
   }
 
@@ -81,14 +96,14 @@ export default function ResumeAuditTool() {
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <p className="text-xs text-zinc-500">
-            Evaluated against The Skill Shift pillars: Execution Traps, Systems Architecture, Empathy Broker, and Liability Premium.
+            Powered by Amazon Bedrock &middot; Audited against Execution Traps, Systems Architecture, Empathy Broker, and Liability Premium.
           </p>
           <button
             type="submit"
             disabled={loading}
             className="rounded-lg bg-red-600 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500 disabled:opacity-50"
           >
-            {loading ? "Auditing..." : "Run Orchestrator Audit"}
+            {loading ? "Auditing with AI..." : "Run AI Orchestrator Audit"}
           </button>
         </div>
       </form>
@@ -97,9 +112,16 @@ export default function ResumeAuditTool() {
         <div className="space-y-8 rounded-2xl border border-white/10 bg-zinc-900/70 p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">
-                Orchestrator Readiness Score
-              </p>
+              <div className="flex items-center gap-2.5">
+                <p className="font-mono text-xs uppercase tracking-widest text-zinc-400">
+                  Orchestrator Readiness Score
+                </p>
+                {result.engine === "bedrock" && (
+                  <span className="rounded border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-blue-300">
+                    Amazon Bedrock AI
+                  </span>
+                )}
+              </div>
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="font-mono text-5xl font-bold text-white">{result.score}</span>
                 <span className="font-mono text-sm text-zinc-500">/ 100</span>
@@ -144,9 +166,18 @@ export default function ResumeAuditTool() {
           </div>
 
           <div>
-            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
-              Recommended Orchestrator Reframes
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-zinc-400">
+                Line-by-Line Orchestrator Reframes
+              </h3>
+              <button
+                type="button"
+                onClick={copyRewrites}
+                className="rounded-lg border border-white/15 bg-white/5 px-3.5 py-1.5 font-mono text-xs font-semibold text-zinc-200 transition hover:bg-white/10"
+              >
+                {copied ? "Copied Bullets!" : "Copy Rewritten Bullets"}
+              </button>
+            </div>
             <div className="mt-4 space-y-4">
               {result.rewrites.map((rw, idx) => (
                 <div key={idx} className="rounded-xl border border-white/10 bg-zinc-950 p-5">
@@ -158,6 +189,15 @@ export default function ResumeAuditTool() {
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="rounded-xl border border-red-500/30 bg-red-950/15 p-5">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-red-400">
+              The Next Problem This Audit Just Exposed
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-300">
+              Rewriting individual bullets fixes the surface, but enterprise hiring managers also interrogate your full career arc, system boundaries, and interview defense. If you want your entire positioning rebuilt end-to-end, join the 1-on-1 waitlist below.
+            </p>
           </div>
         </div>
       )}
