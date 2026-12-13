@@ -101,6 +101,9 @@ export default function ResumeAuditTool() {
           placeholder="Paste 4 to 15 bullet points from your current resume (strip personal contact details)..."
           className="mt-4 w-full rounded-xl border border-white/15 bg-zinc-950 p-4 font-mono text-xs leading-relaxed text-zinc-100 placeholder-zinc-600 focus:border-red-500 focus:outline-none"
         />
+        <p className="mt-2.5 font-mono text-[11px] text-zinc-500">
+          Privacy note: Your resume text is sent to Amazon Bedrock for instant analysis and is never stored or used to train models.
+        </p>
 
         {error && <p className="mt-3 font-mono text-xs text-red-400">{error}</p>}
 

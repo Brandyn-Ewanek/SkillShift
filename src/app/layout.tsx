@@ -78,7 +78,10 @@ export default function RootLayout({
                 <em>From Execution to Orchestration: A Playbook for the AI Era</em> by Brandyn Ewanek. Published by DataSimple.education.
               </p>
               <p className="mt-4 font-mono text-xs text-zinc-600">
-                &copy; 2026 Brandyn Ewanek. All rights reserved.
+                &copy; 2026 Brandyn Ewanek. All rights reserved. &middot;{" "}
+                <Link href="/privacy" className="underline underline-offset-4 hover:text-zinc-300 transition">
+                  Privacy Policy
+                </Link>
               </p>
             </div>
 

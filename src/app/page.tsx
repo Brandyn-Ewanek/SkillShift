@@ -58,6 +58,27 @@ const DESTINATIONS = [
   },
 ];
 
+const TESTIMONIALS = [
+  {
+    name: "Maisie",
+    meta: "AI Applications Mentee · July 2026",
+    tag: "CONTROL OVER AI",
+    quote: "He prepared a customized mini project for me and gave me genuine knowledge on the use of different AI applications. I felt he gave me the tools to experiment with AI by myself, for the best outcome, staying in control at all times.",
+  },
+  {
+    name: "Yurii",
+    meta: "Python & AI Project Mentee · June 2026",
+    tag: "SYSTEMS CLARITY",
+    quote: "We worked on a Python and AI project, and Brandyn explained every step in a very clear and understandable way. Even challenging concepts became much easier thanks to his ability to break down complex topics into simple explanations.",
+  },
+  {
+    name: "Richard",
+    meta: "AI & Data Science Mentee · Nov 2026",
+    tag: "DEEP APPLIED AI",
+    quote: "Engaging, fun, and incredibly helpful. If you want to dive deep into AI and data science, Brandyn is the person you should learn from.",
+  },
+];
+
 const FAQS = [
   {
     tag: "THE VEHICLE",
@@ -207,6 +228,50 @@ export default function HomePage() {
                   {stat.source}
                 </p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* VERIFIED MENTEE SOCIAL PROOF */}
+      <section className="border-b border-white/10 bg-zinc-950 py-20">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
+                Verified Student Outcomes &middot; 5.0 / 5.0 Rating
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                Trusted by 400+ mentored professionals.
+              </h2>
+            </div>
+            <a
+              href="https://preply.com/en/tutor/2088150"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400 underline underline-offset-4 hover:text-white"
+            >
+              Read all 48 verified Preply reviews &rarr;
+            </a>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <figure key={t.name} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-zinc-900/50 p-7">
+                <div>
+                  <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-widest">
+                    <span className="text-red-400">{t.tag}</span>
+                    <span className="text-amber-400">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                  </div>
+                  <blockquote className="mt-4 text-sm leading-relaxed text-zinc-200">
+                    &ldquo;{t.quote}&rdquo;
+                  </blockquote>
+                </div>
+                <figcaption className="mt-6 border-t border-white/10 pt-4">
+                  <p className="text-sm font-bold text-white">{t.name}</p>
+                  <p className="font-mono text-[11px] text-zinc-500">{t.meta}</p>
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>
