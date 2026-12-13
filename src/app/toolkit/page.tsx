@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ToolkitForm from "@/components/ToolkitForm";
 
 const ASSETS = [
@@ -67,6 +68,12 @@ export default function ToolkitPage() {
           buttonLabel="Yes, Send Me the 90-Day Toolkit"
           becauseNote="Zero spam — because you only need the 6 exact frameworks to start offloading routine execution this week."
         />
+        <p className="mt-4 font-mono text-xs text-zinc-500">
+          Already unlocked or reading the book?{" "}
+          <Link href="/toolkit/vault" className="text-blue-400 underline underline-offset-4 hover:text-blue-300">
+            Go straight to the Interactive Vault &rarr;
+          </Link>
+        </p>
       </div>
 
       <div className="mt-14">

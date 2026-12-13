@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface ToolkitFormProps {
   source: string;
@@ -13,9 +15,12 @@ export default function ToolkitForm({
   buttonLabel = "Yes, Send Me the 90-Day Toolkit",
   becauseNote = "Instant access — because you should be able to audit your workflow in under 15 minutes without reading a 200-page manual first.",
 }: ToolkitFormProps) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
+
+  const isToolkitFlow = source.includes("toolkit");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -34,9 +39,21 @@ export default function ToolkitForm({
         setMessage(data.error || "Please enter a valid email address.");
         return;
       }
+
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem("skillshift_vault_unlocked", "true");
+        window.localStorage.setItem("skillshift_subscriber_email", email.trim().toLowerCase());
+      }
+
       setStatus("success");
-      setMessage("You are in. Your Skill Shift Toolkit and 5-Day Control Room sequence are unlocked.");
       setEmail("");
+
+      if (isToolkitFlow) {
+        setMessage("Access unlocked. Opening your 90-Day Orchestrator Vault...");
+        router.push("/toolkit/vault");
+      } else {
+        setMessage("Received. Brandyn will follow up directly at your email.");
+      }
     } catch {
       setStatus("error");
       setMessage("Something went wrong. Please try again.");
@@ -59,7 +76,7 @@ export default function ToolkitForm({
           disabled={status === "loading"}
           className="rounded-lg bg-red-600 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white shadow-lg shadow-red-600/20 transition hover:bg-red-500 disabled:opacity-50"
         >
-          {status === "loading" ? "Sending..." : buttonLabel}
+          {status === "loading" ? "Unlocking..." : buttonLabel}
         </button>
       </form>
       {becauseNote && status !== "success" && (
@@ -71,9 +88,16 @@ export default function ToolkitForm({
       {status === "success" && (
         <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-4 text-sm text-emerald-200">
           <p className="font-semibold">{message}</p>
-          <p className="mt-1 text-xs text-emerald-300/80">
-            Includes all 6 assets ($297 value): 80/20 AI Audit Matrix, 4-Pillar Taste Rubric, Context Engineering Constraint Test, Fracture Exercise, Orchestrator OKR Matrix, and the 90-Day Action Plan.
-          </p>
+          {isToolkitFlow && (
+            <div className="mt-3">
+              <Link
+                href="/toolkit/vault"
+                className="inline-block rounded-lg bg-emerald-600 px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-white hover:bg-emerald-500 transition"
+              >
+                Open Interactive Toolkit Vault &rarr;
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>
